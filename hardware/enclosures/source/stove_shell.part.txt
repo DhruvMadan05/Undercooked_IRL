@@ -1,0 +1,60 @@
+partdown 3
+part "Stove shell" {
+  material "PLA"
+  color "#c0483c"
+  made by print(walls: 3, infill: 15)
+  or made by print(walls: 3, infill: 15), material "PETG"
+
+  // The shell that every station shares, with the reader where this one needs it
+  use shared = part("chassis.part", reader_x: 38 mm, reader_y: 18 mm)
+  body = import(shared)
+
+  // 0.96 inch OLED, 27.5 x 27.5: its corners rest on these posts
+  sketch screen_seat_plan on xy(37 mm) { posts = repeat(circle(d: 8 mm), at: [[-57.35 mm, -51.35 mm], [-57.35 mm, -20.65 mm], [-26.65 mm, -51.35 mm], [-26.65 mm, -20.65 mm]]) }
+  screen_seats = extrude(screen_seat_plan, 2 mm, down: true)
+  // The posts go on past the module's edge, to hold it in place
+  sketch screen_guide_plan on xy(37 mm) {
+    posts = repeat(circle(d: 8 mm), at: [[-57.35 mm, -51.35 mm], [-57.35 mm, -20.65 mm], [-26.65 mm, -51.35 mm], [-26.65 mm, -20.65 mm]])
+    module = rect(28.0 mm, 28.0 mm, center: [-42 mm, -36 mm])
+    outline = posts - module
+  }
+  screen_guides = extrude(screen_guide_plan, 3.5 mm, down: true)
+  // An M3 screw cuts its own thread here, with a washer that overlaps the module
+  sketch screen_screw_plan on xy(38.4 mm) { holes = repeat(circle(d: 2.6 mm), at: [[-57.35 mm, -51.35 mm], [-57.35 mm, -20.65 mm], [-26.65 mm, -51.35 mm], [-26.65 mm, -20.65 mm]]) }
+  screen_screws = cut(screen_screw_plan, depth: 4.9 mm)
+
+  // Shows the lit part of the screen
+  sketch screen_plan on xy(40 mm) { window = rect(25 mm, 14 mm, center: [-42 mm, -37 mm], corner: 1.5 mm) }
+  screen_window = cut(screen_plan, depth: 3 mm)
+
+  // KY-023 joystick, 34 x 26: its corners rest on these posts
+  sketch stick_seat_plan on xy(37 mm) { posts = repeat(circle(d: 8 mm), at: [[23.40 mm, -50.60 mm], [23.40 mm, -21.40 mm], [60.60 mm, -50.60 mm], [60.60 mm, -21.40 mm]]) }
+  stick_seats = extrude(stick_seat_plan, 12 mm, down: true)
+  // The posts go on past the module's edge, to hold it in place
+  sketch stick_guide_plan on xy(37 mm) {
+    posts = repeat(circle(d: 8 mm), at: [[23.40 mm, -50.60 mm], [23.40 mm, -21.40 mm], [60.60 mm, -50.60 mm], [60.60 mm, -21.40 mm]])
+    module = rect(34.5 mm, 26.5 mm, center: [42 mm, -36 mm])
+    outline = posts - module
+  }
+  stick_guides = extrude(stick_guide_plan, 13.5 mm, down: true)
+  // An M3 screw cuts its own thread here, with a washer that overlaps the module
+  sketch stick_screw_plan on xy(38.4 mm) { holes = repeat(circle(d: 2.6 mm), at: [[23.40 mm, -50.60 mm], [23.40 mm, -21.40 mm], [60.60 mm, -50.60 mm], [60.60 mm, -21.40 mm]]) }
+  stick_screws = cut(stick_screw_plan, depth: 14.9 mm)
+
+  // Room for the stick and its cap to lean all the way
+  sketch stick_plan on xy(40 mm) { opening = circle(d: 30 mm, center: [42 mm, -36 mm]) }
+  stick_opening = cut(stick_plan, depth: 3 mm)
+
+  // The part on top is screwed on from inside
+  sketch pan_screws_plan on xy(40 mm) { holes = repeat(circle(d: 3.4 mm), at: [[-16 mm, 20 mm], [-56 mm, 20 mm]]) }
+  pan_screws = cut(pan_screws_plan, depth: 3 mm)
+
+  // Engraved, so that the lid still prints flat on the bed
+  sketch marks_plan on xy(40 mm) {
+    m0 = text("FRY", height: 7 mm, font: bold, at: [0 mm, -39 mm], align: center)
+  }
+  marks = cut(marks_plan, depth: 0.6 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, 0, 40 mm], z: [0, 0, 1])
+}

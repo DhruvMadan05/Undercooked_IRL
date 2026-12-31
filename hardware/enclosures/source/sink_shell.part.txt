@@ -1,0 +1,48 @@
+partdown 3
+part "Sink shell" {
+  material "PLA"
+  color "#8fb3c4"
+  made by print(walls: 3, infill: 15)
+  or made by print(walls: 3, infill: 15), material "PETG"
+
+  // The shell that every station shares, with the reader where this one needs it
+  use shared = part("chassis.part", reader_x: 38 mm, reader_y: 14 mm)
+  body = import(shared)
+
+  // KY-023 joystick, 34 x 26: its corners rest on these posts
+  sketch stick_seat_plan on xy(37 mm) { posts = repeat(circle(d: 8 mm), at: [[-54.60 mm, -48.60 mm], [-54.60 mm, -19.40 mm], [-17.40 mm, -48.60 mm], [-17.40 mm, -19.40 mm]]) }
+  stick_seats = extrude(stick_seat_plan, 12 mm, down: true)
+  // The posts go on past the module's edge, to hold it in place
+  sketch stick_guide_plan on xy(37 mm) {
+    posts = repeat(circle(d: 8 mm), at: [[-54.60 mm, -48.60 mm], [-54.60 mm, -19.40 mm], [-17.40 mm, -48.60 mm], [-17.40 mm, -19.40 mm]])
+    module = rect(34.5 mm, 26.5 mm, center: [-36 mm, -34 mm])
+    outline = posts - module
+  }
+  stick_guides = extrude(stick_guide_plan, 13.5 mm, down: true)
+  // An M3 screw cuts its own thread here, with a washer that overlaps the module
+  sketch stick_screw_plan on xy(38.4 mm) { holes = repeat(circle(d: 2.6 mm), at: [[-54.60 mm, -48.60 mm], [-54.60 mm, -19.40 mm], [-17.40 mm, -48.60 mm], [-17.40 mm, -19.40 mm]]) }
+  stick_screws = cut(stick_screw_plan, depth: 14.9 mm)
+
+  // Room for the stick and its cap to lean all the way
+  sketch stick_plan on xy(40 mm) { opening = circle(d: 30 mm, center: [-36 mm, -34 mm]) }
+  stick_opening = cut(stick_plan, depth: 3 mm)
+
+  // The part on top is screwed on from inside
+  sketch tap_screws_plan on xy(40 mm) { holes = repeat(circle(d: 3.4 mm), at: [[-36 mm, 2 mm], [-36 mm, 25 mm]]) }
+  tap_screws = cut(tap_screws_plan, depth: 3 mm)
+
+  // The part on top is screwed on from inside
+  sketch basin_screws_plan on xy(40 mm) { holes = repeat(circle(d: 3.4 mm), at: [[-72 mm, -34 mm], [0 mm, -34 mm]]) }
+  basin_screws = cut(basin_screws_plan, depth: 3 mm)
+
+  // Engraved, so that the lid still prints flat on the bed
+  sketch marks_plan on xy(40 mm) {
+    m0 = circle(d: 40 mm, center: [38 mm, 14 mm]) - circle(d: 37 mm, center: [38 mm, 14 mm])
+    m1 = text("PLATE", height: 6 mm, font: bold, at: [38 mm, 11 mm], align: center)
+    m2 = text("SCRUB", height: 7 mm, font: bold, at: [38 mm, -50 mm], align: center)
+  }
+  marks = cut(marks_plan, depth: 0.6 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, 0, 40 mm], z: [0, 0, 1])
+}

@@ -1,0 +1,34 @@
+partdown 3
+part "Chopping pad" {
+  material "PLA"
+  color "#c8965a"
+  made by print(walls: 4, infill: 30)
+  or made by print(walls: 4, infill: 30), material "PETG"
+
+  param length = 92 mm in 88..94 mm "Length"
+  param depth = 104 mm in 96..104 mm "Depth"
+  param thick = 9 mm in 8..12 mm "Thickness"
+
+  sketch plan on xy { outline = rect(length, depth, corner: 8 mm) }
+  pad = extrude(plan, thick)
+  // Kind to the edge of a hand
+  soft_edge = chamfer(edges(pad.top, pad.sides), 1.5 mm)
+
+  // why: these land on the shell close to its walls, so a hard chop doesn't bend the lid or crush the switch
+  sketch stop_plan on pad.bottom { stops = repeat(circle(d: 8 mm), at: mirrored([[39 mm, 48 mm]], across: both)) }
+  stops = extrude(stop_plan, 1 mm)
+  // Presses the limit switch
+  sketch pin_plan on pad.bottom { pin = circle(d: 7 mm, center: [0, 39 mm]) }
+  pin = extrude(pin_plan, 9.5 mm)
+  // M3 screws from below stop the pad from lifting off
+  pad_screws = hole(pad.bottom, at: mirrored([[36 mm, 42 mm]], across: both), d: 2.6 mm, depth: 7 mm)
+
+  // A juice groove, as on a real board
+  sketch groove_plan on pad.top { groove = rect(length - 12 mm, depth - 12 mm, corner: 5 mm) - rect(length - 17 mm, depth - 17 mm, corner: 3 mm) }
+  groove = cut(groove_plan, depth: 1.2 mm)
+  sketch word_plan on pad.top { word = text("CHOP", height: 14 mm, font: bold, at: [0, -7 mm], align: center) }
+  word = cut(word_plan, depth: 0.8 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(pad.top, at: [0, 0])
+}

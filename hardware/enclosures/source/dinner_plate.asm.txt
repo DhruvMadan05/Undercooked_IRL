@@ -1,0 +1,18 @@
+partdown 3
+assembly "Plate" {
+  use base = part("base.part")
+  use board = part("station_board.part")
+  use shell = part("plate_shell.part")
+  use lights = part("diffuser.part")
+  use reader = part("rc522.part")
+  use dish = part("plate.part")
+  joint base_on_world = fixed(world, base.seat, same_way: true)
+  joint board_on_base = fixed(base.seat, board.seat, same_way: true)
+  joint shell_on_base = fixed(base.seat, shell.seat, same_way: true)
+  joint lights_in_shell = fixed(shell.seat, lights.seat, same_way: true)
+  frame reader_place = place(origin: [26 mm, 0 mm, 36 mm], z: [0, 0, 1])
+  joint reader_joint = fixed(reader_place, reader.seat, same_way: true)
+  frame dish_place = place(origin: [26 mm, 0 mm, 40 mm], z: [0, 0, 1])
+  joint dish_joint = fixed(dish_place, dish.seat, same_way: true)
+  check no_collisions()
+}

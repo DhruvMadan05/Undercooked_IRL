@@ -1,0 +1,13 @@
+partdown 3
+part "HC-SR04 sensor" {
+  // rough: a stand-in with the usual outer sizes of this module. Copies differ, so print the fit test first
+  bought
+  mass 9 g
+  color "#3565a8"
+  sketch board_plan on xy { board = rect(45.5 mm, 20.5 mm) }
+  board = extrude(board_plan, 1.6 mm, down: true)
+  sketch eye_plan on xy { eyes = repeat(circle(d: 16 mm), at: [[-13 mm, 0], [13 mm, 0]]) }
+  eyes = extrude(eye_plan, 12 mm)
+  color eyes.end "#8d949c"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,23 @@
+partdown 3
+part "Base" {
+  material "PLA"
+  color "#4a4f57"
+  made by print(walls: 3, infill: 15)
+  or made by print(walls: 3, infill: 15), material "PETG"
+
+  sketch plan on xy { outline = rect(160 mm, 120 mm, corner: 12 mm) }
+  plate = extrude(plan, 4 mm)
+  // Keeps the first layer's spread off the table
+  foot_edge = chamfer(edges(plate.bottom, plate.sides), 0.8 mm)
+  // why: matches the holes of the station board in hardware/pcb, whose USB end faces the back
+  sketch board_plan on plate.top { posts = repeat(circle(d: 7.5 mm), at: [[-4 mm, 53 mm], [-60 mm, 53 mm], [-4 mm, -19 mm], [-60 mm, -19 mm]]) }
+  board_posts = extrude(board_plan, 6 mm)
+  board_screws = hole(board_posts.top, at: [[-4 mm, 53 mm], [-60 mm, 53 mm], [-4 mm, -19 mm], [-60 mm, -19 mm]], d: 2.6 mm, depth: 7.5 mm)
+  // These center the shell while the screws go in
+  sketch tab_plan on plate.top { tabs = rect(2 mm, 24 mm, center: [-76.3 mm, 0]) + rect(2 mm, 24 mm, center: [76.3 mm, 0]) + rect(24 mm, 2 mm, center: [40 mm, 56.3 mm]) }
+  tabs = extrude(tab_plan, 3 mm)
+  shell_screws = hole(plate.bottom, at: mirrored([[70 mm, 50 mm]], across: both), d: 3.4 mm, counterbore_d: 6.6 mm, counterbore_depth: 2 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(plate.bottom, at: [0, 0])
+}

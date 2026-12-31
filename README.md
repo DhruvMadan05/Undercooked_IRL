@@ -103,7 +103,7 @@ About **$130** for a full 8-station kitchen. This is an estimate; swap in your r
 ## What's next
 
 1. **More levels:** new kitchens, bigger orders, and tougher recipes, so teams have to coordinate harder each round.
-2. **Better physical stations:** 3D-printed housings for the cutting board, pan, and sink instead of loose breadboards, still on a budget.
+2. **Better physical stations:** build the circuit board and 3D-printed housings designed in [`hardware/`](hardware/README.md), instead of loose breadboards, still on a budget.
 3. **More station types:** give the sink a real recipe, add new appliances, and show plate contents on their LEDs.
 4. **Bigger teams:** more players, more stations, and a full table-sized kitchen for team events.
 
@@ -134,6 +134,7 @@ laptop runs the game and shows the scoreboard.
 | `shared/TagReader/` | RC522 wrapper with tag placed / removed detection |
 | `shared/StationCore/` | Everything a station shares: LEDs, server session, task interface |
 | `overcooked_game/` | The game server: rules, calibration, orders, web scoreboard, simulator |
+| `hardware/` | KiCad circuit board and 3D-printable enclosures for every station and the bridge |
 
 All state lives on the laptop, so a reset is one button. The stations only report
 what happened (tag placed / removed, task progress) and draw what they are told.

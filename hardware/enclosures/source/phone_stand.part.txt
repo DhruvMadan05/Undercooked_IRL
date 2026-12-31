@@ -1,0 +1,22 @@
+partdown 3
+part "Scoreboard stand" {
+  material "PLA"
+  color "#d8d4c8"
+  made by print(walls: 3, infill: 15)
+  or made by print(walls: 3, infill: 15), material "PETG"
+
+  param slot_w = 13 mm in 9..16 mm "Slot for the phone"
+
+  // Holds a phone with the scoreboard on it
+  sketch side_view on yz {
+    block = polygon([[-20 mm, 0], [24 mm, 0], [24 mm, 14 mm], [12 mm, 34 mm], [4 mm, 34 mm], [-2 mm, 16 mm], [-20 mm, 12 mm]], corner: 2 mm)
+  }
+  block = extrude(side_view, 70 mm, both: true)
+  // Leans the phone back 15 degrees
+  sketch slot_view on yz { cutout = rect(slot_w, 60 mm, center: [-8.2 mm + 30 mm * sin(15 deg), 6 mm + 30 mm * cos(15 deg)], turn: -15 deg) }
+  phone_slot = cut(slot_view)
+  stand_screws = hole(block.side(block.edge[0]), at: [[-26 mm, 12 mm, 0], [26 mm, 12 mm, 0]], d: 2.6 mm, depth: 8 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

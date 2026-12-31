@@ -1,0 +1,18 @@
+partdown 3
+assembly "Bridge" {
+  use base = part("base.part")
+  use board = part("station_board.part")
+  use shell = part("bridge_shell.part")
+  use lights = part("diffuser.part")
+  use reader = part("rc522.part")
+  use stand = part("phone_stand.part")
+  joint base_on_world = fixed(world, base.seat, same_way: true)
+  joint board_on_base = fixed(base.seat, board.seat, same_way: true)
+  joint shell_on_base = fixed(base.seat, shell.seat, same_way: true)
+  joint lights_in_shell = fixed(shell.seat, lights.seat, same_way: true)
+  frame reader_place = place(origin: [38 mm, 8 mm, 36 mm], z: [0, 0, 1])
+  joint reader_joint = fixed(reader_place, reader.seat, same_way: true)
+  frame stand_place = place(origin: [-36 mm, 8 mm, 40 mm], z: [0, 0, 1])
+  joint stand_joint = fixed(stand_place, stand.seat, same_way: true)
+  check no_collisions()
+}

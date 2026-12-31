@@ -1,0 +1,29 @@
+partdown 3
+part "Delivery counter shell" {
+  material "PLA"
+  color "#d9853b"
+  made by print(walls: 3, infill: 15)
+  or made by print(walls: 3, infill: 15), material "PETG"
+
+  // The shell that every station shares, with the reader where this one needs it
+  use shared = part("chassis.part", reader_x: 38 mm, reader_y: 8 mm)
+  body = import(shared)
+
+  // The part on top is screwed on from inside
+  sketch arch_screws_plan on xy(40 mm) { holes = repeat(circle(d: 3.4 mm), at: [[-66 mm, 38 mm], [66 mm, 38 mm]]) }
+  arch_screws = cut(arch_screws_plan, depth: 3 mm)
+
+  // The part on top is screwed on from inside
+  sketch bell_screw_plan on xy(40 mm) { holes = repeat(circle(d: 3.4 mm), at: [[-40 mm, -22 mm]]) }
+  bell_screw = cut(bell_screw_plan, depth: 3 mm)
+
+  // Engraved, so that the lid still prints flat on the bed
+  sketch marks_plan on xy(40 mm) {
+    m0 = circle(d: 40 mm, center: [38 mm, 0 mm]) - circle(d: 37 mm, center: [38 mm, 0 mm])
+    m1 = text("PLATE", height: 6 mm, font: bold, at: [38 mm, -3 mm], align: center)
+  }
+  marks = cut(marks_plan, depth: 0.6 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, 0, 40 mm], z: [0, 0, 1])
+}

@@ -1,0 +1,28 @@
+partdown 3
+part "Place mat shell" {
+  material "PLA"
+  color "#5f8f86"
+  made by print(walls: 3, infill: 15)
+  or made by print(walls: 3, infill: 15), material "PETG"
+
+  // The shell that every station shares, with the reader where this one needs it
+  use shared = part("chassis.part", reader_x: 26 mm, reader_y: 0 mm)
+  body = import(shared)
+
+  // The part on top is screwed on from inside
+  sketch plate_screws_plan on xy(40 mm) { holes = repeat(circle(d: 3.4 mm), at: [[-2 mm, 0 mm], [54 mm, 0 mm]]) }
+  plate_screws = cut(plate_screws_plan, depth: 3 mm)
+
+  // A knife and fork, engraved so that the lid still prints flat on the bed
+  sketch cutlery_plan on xy(40 mm) {
+    fork_neck = rect(4 mm, 58 mm, center: [-65 mm, -14 mm], corner: 1.9 mm)
+    fork_head = rect(13 mm, 12 mm, center: [-65 mm, 17 mm], corner: [5 mm, 5 mm, 0.5 mm, 0.5 mm])
+    fork_tines = repeat(rect(2.6 mm, 24 mm, corner: 1.2 mm), at: [[-70.2 mm, 28 mm], [-65 mm, 28 mm], [-59.8 mm, 28 mm]])
+    knife_grip = rect(6 mm, 44 mm, center: [-46 mm, -21 mm], corner: 2.8 mm)
+    knife_blade = path([-49 mm, -3 mm], line([-43 mm, -3 mm]), line([-43 mm, 40 mm]), arc([-49 mm, 22 mm], radius: 30 mm, way: ccw))
+  }
+  cutlery = cut(cutlery_plan, depth: 0.8 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, 0, 40 mm], z: [0, 0, 1])
+}

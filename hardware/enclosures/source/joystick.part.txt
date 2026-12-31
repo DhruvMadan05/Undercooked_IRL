@@ -1,0 +1,14 @@
+partdown 3
+part "KY-023 joystick" {
+  // rough: a stand-in with the usual outer sizes of this module. Copies differ, so print the fit test first
+  bought
+  mass 12 g
+  color "#3a3d42"
+  sketch board_plan on xy { board = rect(34 mm, 26 mm) }
+  board = extrude(board_plan, 1.6 mm, down: true)
+  sketch body_plan on xy { gimbal = rect(18 mm, 18 mm) }
+  gimbal = extrude(body_plan, 11 mm)
+  sketch stick_section on xz { half = polygon([[0, 10 mm], [4 mm, 10 mm], [4 mm, 18 mm], [12 mm, 20 mm], [12.5 mm, 24 mm], [9 mm, 29 mm], [0, 30 mm]]) }
+  stick = revolve(stick_section, axis: y)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

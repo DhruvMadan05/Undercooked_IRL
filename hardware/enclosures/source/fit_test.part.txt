@@ -1,0 +1,83 @@
+partdown 3
+part "Module fit test" {
+  material "PLA"
+  color "#d8d4c8"
+  made by print(walls: 3, infill: 15)
+  or made by print(walls: 3, infill: 15), material "PETG"
+
+  // why: copies of these modules differ by a millimeter or so, and this quick print shows it before the big ones
+  sketch plan on xy { outline = rect(160 mm, 80 mm, center: [12 mm, 0], corner: 6 mm) }
+  plate = extrude(plan, 2.4 mm)
+
+  // RC522 reader, 40 x 60: its corners rest on these posts
+  sketch reader_seat_plan on xy(0 mm) { posts = repeat(circle(d: 8 mm), at: [[-61.60 mm, -31.60 mm], [-61.60 mm, 31.60 mm], [-18.40 mm, -31.60 mm], [-18.40 mm, 31.60 mm]]) }
+  reader_seats = extrude(reader_seat_plan, 2 mm, down: true)
+  // The posts go on past the module's edge, to hold it in place
+  sketch reader_guide_plan on xy(0 mm) {
+    posts = repeat(circle(d: 8 mm), at: [[-61.60 mm, -31.60 mm], [-61.60 mm, 31.60 mm], [-18.40 mm, -31.60 mm], [-18.40 mm, 31.60 mm]])
+    module = rect(40.5 mm, 60.5 mm, center: [-40 mm, 0 mm])
+    outline = posts - module
+  }
+  reader_guides = extrude(reader_guide_plan, 3.5 mm, down: true)
+  // An M3 screw cuts its own thread here, with a washer that overlaps the module
+  sketch reader_screw_plan on xy(1.4 mm) { holes = repeat(circle(d: 2.6 mm), at: [[-61.60 mm, -31.60 mm], [-61.60 mm, 31.60 mm], [-18.40 mm, -31.60 mm], [-18.40 mm, 31.60 mm]]) }
+  reader_screws = cut(reader_screw_plan, depth: 4.9 mm)
+
+  // KY-023 joystick, 34 x 26: its corners rest on these posts
+  sketch stick_seat_plan on xy(0 mm) { posts = repeat(circle(d: 8 mm), at: [[-4.60 mm, 7.40 mm], [-4.60 mm, 36.60 mm], [32.60 mm, 7.40 mm], [32.60 mm, 36.60 mm]]) }
+  stick_seats = extrude(stick_seat_plan, 2 mm, down: true)
+  // The posts go on past the module's edge, to hold it in place
+  sketch stick_guide_plan on xy(0 mm) {
+    posts = repeat(circle(d: 8 mm), at: [[-4.60 mm, 7.40 mm], [-4.60 mm, 36.60 mm], [32.60 mm, 7.40 mm], [32.60 mm, 36.60 mm]])
+    module = rect(34.5 mm, 26.5 mm, center: [14 mm, 22 mm])
+    outline = posts - module
+  }
+  stick_guides = extrude(stick_guide_plan, 3.5 mm, down: true)
+  // An M3 screw cuts its own thread here, with a washer that overlaps the module
+  sketch stick_screw_plan on xy(1.4 mm) { holes = repeat(circle(d: 2.6 mm), at: [[-4.60 mm, 7.40 mm], [-4.60 mm, 36.60 mm], [32.60 mm, 7.40 mm], [32.60 mm, 36.60 mm]]) }
+  stick_screws = cut(stick_screw_plan, depth: 4.9 mm)
+
+  // 0.96 inch OLED, 27.5 x 27.5: its corners rest on these posts
+  sketch oled_a_seat_plan on xy(0 mm) { posts = repeat(circle(d: 8 mm), at: [[42.65 mm, 6.65 mm], [42.65 mm, 37.35 mm], [73.35 mm, 6.65 mm], [73.35 mm, 37.35 mm]]) }
+  oled_a_seats = extrude(oled_a_seat_plan, 2 mm, down: true)
+  // The posts go on past the module's edge, to hold it in place
+  sketch oled_a_guide_plan on xy(0 mm) {
+    posts = repeat(circle(d: 8 mm), at: [[42.65 mm, 6.65 mm], [42.65 mm, 37.35 mm], [73.35 mm, 6.65 mm], [73.35 mm, 37.35 mm]])
+    module = rect(28.0 mm, 28.0 mm, center: [58 mm, 22 mm])
+    outline = posts - module
+  }
+  oled_a_guides = extrude(oled_a_guide_plan, 3.5 mm, down: true)
+  // An M3 screw cuts its own thread here, with a washer that overlaps the module
+  sketch oled_a_screw_plan on xy(1.4 mm) { holes = repeat(circle(d: 2.6 mm), at: [[42.65 mm, 6.65 mm], [42.65 mm, 37.35 mm], [73.35 mm, 6.65 mm], [73.35 mm, 37.35 mm]]) }
+  oled_a_screws = cut(oled_a_screw_plan, depth: 4.9 mm)
+
+  // HC-SR04, 45.5 x 20.5: its corners rest on these posts
+  sketch sonar_seat_plan on xy(0 mm) { posts = repeat(circle(d: 8 mm), at: [[-6.35 mm, -31.85 mm], [-6.35 mm, -8.15 mm], [42.35 mm, -31.85 mm], [42.35 mm, -8.15 mm]]) }
+  sonar_seats = extrude(sonar_seat_plan, 2 mm, down: true)
+  // The posts go on past the module's edge, to hold it in place
+  sketch sonar_guide_plan on xy(0 mm) {
+    posts = repeat(circle(d: 8 mm), at: [[-6.35 mm, -31.85 mm], [-6.35 mm, -8.15 mm], [42.35 mm, -31.85 mm], [42.35 mm, -8.15 mm]])
+    module = rect(46.0 mm, 21.0 mm, center: [18 mm, -20 mm])
+    outline = posts - module
+  }
+  sonar_guides = extrude(sonar_guide_plan, 3.5 mm, down: true)
+  // An M3 screw cuts its own thread here, with a washer that overlaps the module
+  sketch sonar_screw_plan on xy(1.4 mm) { holes = repeat(circle(d: 2.6 mm), at: [[-6.35 mm, -31.85 mm], [-6.35 mm, -8.15 mm], [42.35 mm, -31.85 mm], [42.35 mm, -8.15 mm]]) }
+  sonar_screws = cut(sonar_screw_plan, depth: 4.9 mm)
+
+  // 0.91 inch OLED, 38 x 12: its glass rests on the lid, and these posts hold it in place
+  sketch oled_b_guide_plan on xy(0 mm) {
+    posts = repeat(circle(d: 8 mm), at: [[58.00 mm, -11.60 mm], [78.00 mm, -11.60 mm], [58.00 mm, -28.40 mm], [78.00 mm, -28.40 mm]])
+    module = rect(38.5 mm, 12.5 mm, center: [66 mm, -20 mm])
+    outline = posts - module
+  }
+  oled_b_guides = extrude(oled_b_guide_plan, 3.0 mm, down: true)
+  // An M3 screw cuts its own thread here, with a washer that overlaps the module
+  sketch oled_b_screw_plan on xy(1.4 mm) { holes = repeat(circle(d: 2.6 mm), at: [[58.00 mm, -11.60 mm], [78.00 mm, -11.60 mm], [58.00 mm, -28.40 mm], [78.00 mm, -28.40 mm]]) }
+  oled_b_screws = cut(oled_b_screw_plan, depth: 4.4 mm)
+
+  // The openings that the modules look through
+  sketch opening_plan on xy { openings = circle(d: 30 mm, center: [14 mm, 22 mm]) + rect(25 mm, 14 mm, center: [58 mm, 21 mm]) + rect(26 mm, 8 mm, center: [68 mm, -20 mm]) + circle(d: 16.8 mm, center: [5 mm, -20 mm]) + circle(d: 16.8 mm, center: [31 mm, -20 mm]) }
+  openings = cut(opening_plan)
+  frame print_bed = place(plate.top, at: [0, 0])
+}

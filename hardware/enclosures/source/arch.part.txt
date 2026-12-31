@@ -1,0 +1,27 @@
+partdown 3
+part "Order window" {
+  material "PLA"
+  color "#7a4a2b"
+  made by print(walls: 4, infill: 20)
+  or made by print(walls: 4, infill: 20), material "PETG"
+
+  param height = 84 mm in 60..110 mm "Height"
+
+  // One flat outline: it prints lying on its back
+  sketch front_view on xz(-5 mm) {
+    frame_outline = rect(148 mm, height, center: [0, height / 2], corner: [4 mm, 4 mm, 14 mm, 14 mm])
+    opening = rect(116 mm, height - 25 mm, center: [0, (height - 25 mm) / 2 - 1 mm], corner: [0.1 mm, 0.1 mm, 10 mm, 10 mm])
+    outline = frame_outline - opening
+  }
+  window = extrude(front_view, 10 mm)
+  soft_front = chamfer(edges(window.front, window.sides), 1.5 mm)
+  // Cut in, so nothing sticks out to snap off
+  sketch sign on window.front { words = text("ORDER UP!", height: 11 mm, font: bold, at: [0, height - 17.5 mm], align: center) }
+  words = cut(sign, depth: 1 mm)
+
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, -1])
+  arch_screws = hole(foot, at: [[-66 mm, 0], [66 mm, 0]], d: 2.6 mm, depth: 9 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(window.back, at: [0, 0])
+}

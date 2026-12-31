@@ -1,0 +1,54 @@
+partdown 3
+part "Station shell" {
+  material "PLA"
+  color "#d8d4c8"
+  made by print(walls: 3, infill: 15)
+  or made by print(walls: 3, infill: 15), material "PETG"
+
+  param length = 160 mm in 160..170 mm "Length"
+  param depth = 120 mm in 120..130 mm "Depth"
+  param wall = 2.4 mm in 2..3 mm "Wall"
+  param reader_x = 38 mm in 26..48 mm "Reader, left to right"
+  param reader_y = 18 mm in -10..18 mm "Reader, front to back"
+
+  // Stands on the 4 mm base, so it starts there
+  sketch plan on xy(4 mm) { outline = rect(length, depth, corner: 12 mm) }
+  body = extrude(plan, 36 mm)
+  // Softens the edge that hands meet, and prints without support
+  soft_top = chamfer(edges(body.top, body.sides), 2 mm)
+  hollow = shell(open: body.bottom, wall: wall, except: [[body.top, 3 mm]])
+
+  // The base screws up into these
+  sketch corner_plan on xy(4 mm) { posts = repeat(circle(d: 9 mm), at: mirrored([[70 mm, 50 mm]], across: both)) }
+  corner_posts = extrude(corner_plan, 34 mm)
+  corner_screws = hole(corner_posts.bottom, at: mirrored([[70 mm, 50 mm]], across: both), d: 2.6 mm, depth: 12 mm)
+
+  // One window for each of the five status lights, spaced as on a strip with 60 a meter. The bars let them print without support
+  sketch light_plan on body.front { windows = repeat(rect(14.6 mm, 8 mm), at: row(from: [-33.3 mm, 14 mm], to: [33.3 mm, 14 mm], count: 5)) }
+  light_window = cut(light_plan, depth: wall)
+
+  // why: sits level with the ESP32's own USB socket, and is wide enough for the plug's grip
+  sketch usb_plan on body.back { opening = rect(14 mm, 11 mm, center: [34.2 mm, 25.5 mm], corner: 2 mm) }
+  usb_opening = cut(usb_plan, depth: wall)
+
+  // RC522 reader, 40 x 60, its flat antenna side up: its corners rest on these posts
+  let reader_posts = [[reader_x - 21.6 mm, reader_y - 31.6 mm], [reader_x + 21.6 mm, reader_y - 31.6 mm], [reader_x - 21.6 mm, reader_y + 31.6 mm], [reader_x + 21.6 mm, reader_y + 31.6 mm]]
+  sketch reader_seat_plan on xy(37 mm) { posts = repeat(circle(d: 8 mm), at: reader_posts) }
+  reader_seats = extrude(reader_seat_plan, 1 mm, down: true)
+  // The posts go on past the module's edge, to hold it in place
+  sketch reader_guide_plan on xy(37 mm) {
+    posts = repeat(circle(d: 8 mm), at: reader_posts)
+    module = rect(40.5 mm, 60.5 mm, center: [reader_x, reader_y])
+    outline = posts - module
+  }
+  reader_guides = extrude(reader_guide_plan, 2.5 mm, down: true)
+  // An M3 screw cuts its own thread here, with a washer that overlaps the module
+  sketch reader_screw_plan on xy(39 mm) { holes = repeat(circle(d: 2.6 mm), at: reader_posts) }
+  reader_screws = cut(reader_screw_plan, depth: 4.5 mm)
+  // why: the reader sits 1 mm under the lid, as sticker tags read only from close by, so its header's solder needs this room
+  sketch solder_plan on xy(38.5 mm) { room = rect(24 mm, 6 mm, center: [reader_x, reader_y - 27 mm]) }
+  solder_room = cut(solder_plan, depth: 1.5 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(body.top, at: [0, 0])
+}

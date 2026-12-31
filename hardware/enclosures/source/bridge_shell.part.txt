@@ -1,0 +1,26 @@
+partdown 3
+part "Bridge shell" {
+  material "PLA"
+  color "#6d7fa3"
+  made by print(walls: 3, infill: 15)
+  or made by print(walls: 3, infill: 15), material "PETG"
+
+  // The shell that every station shares, with the reader where this one needs it
+  use shared = part("chassis.part", reader_x: 38 mm, reader_y: 8 mm)
+  body = import(shared)
+
+  // The part on top is screwed on from inside
+  sketch stand_screws_plan on xy(40 mm) { holes = repeat(circle(d: 3.4 mm), at: [[-62 mm, 20 mm], [-10 mm, 20 mm]]) }
+  stand_screws = cut(stand_screws_plan, depth: 3 mm)
+
+  // Engraved, so that the lid still prints flat on the bed
+  sketch marks_plan on xy(40 mm) {
+    m0 = circle(d: 40 mm, center: [38 mm, 8 mm]) - circle(d: 37 mm, center: [38 mm, 8 mm])
+    m1 = text("TAG", height: 6 mm, font: bold, at: [38 mm, 5 mm], align: center)
+    m2 = text("BRIDGE", height: 8 mm, font: bold, at: [-36 mm, -42 mm], align: center)
+  }
+  marks = cut(marks_plan, depth: 0.6 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, 0, 40 mm], z: [0, 0, 1])
+}

@@ -1,0 +1,18 @@
+partdown 3
+part "Service bell" {
+  material "PLA"
+  color "#d6a93a"
+  made by print(walls: 3, infill: 15)
+  or made by print(walls: 3, infill: 15), material "PETG"
+
+  // Only for show: nothing in it moves or rings
+  sketch section on xz {
+    half = path([0, 0], line([22 mm, 0]), line([22 mm, 4 mm]), line([19 mm, 5 mm]), line([19 mm, 7 mm]), arc([4 mm, 22 mm], center: [4 mm, 7 mm], way: ccw), line([4 mm, 25 mm]), line([3 mm, 27 mm]), line([0, 27 mm]))
+  }
+  bell = revolve(section, axis: y)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, -1])
+  bell_screw = hole(foot, at: [0, 0], d: 2.6 mm, depth: 8 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

@@ -1,0 +1,22 @@
+partdown 3
+part "Sink basin" {
+  material "PLA"
+  color "#d5dade"
+  made by print(walls: 3, infill: 15)
+  or made by print(walls: 3, infill: 15), material "PETG"
+
+  // Low enough for a thumb to reach the stick over it
+  param rim_h = 7 mm in 7..12 mm "Rim height"
+
+  sketch plan on xy { outline = rect(82 mm, 48 mm, corner: 12 mm) }
+  basin = extrude(plan, rim_h)
+  // Slopes down to the stick, and leaves it room to lean
+  sketch low on xy(-0.01 mm) { mouth = rect(54 mm, 31 mm, corner: 9 mm) }
+  sketch high on xy(rim_h + 0.01 mm) { mouth = rect(62 mm, 43 mm, corner: 10 mm) }
+  bowl = cut(loft: [low, high])
+  soft_rim = chamfer(edges(basin.top, basin.sides), 1 mm)
+  basin_screws = hole(basin.bottom, at: [[-36 mm, 0], [36 mm, 0]], d: 2.6 mm, depth: 5.5 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(basin.bottom, at: [0, 0])
+}
