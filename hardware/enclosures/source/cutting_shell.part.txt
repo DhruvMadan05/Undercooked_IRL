@@ -6,7 +6,7 @@ part "Cutting board shell" {
   or made by print(walls: 3, infill: 15), material "PETG"
 
   // The shell that every station shares, with the reader where this one needs it
-  use shared = part("chassis.part", reader_x: 48 mm, reader_y: 0 mm)
+  use shared = part("battery_chassis.part", reader_x: 48 mm, reader_y: 0 mm)
   body = import(shared)
 
   // Engraved, so that the lid still prints flat on the bed

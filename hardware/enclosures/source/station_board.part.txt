@@ -18,5 +18,10 @@ part "Station board with ESP32" {
   plugs = extrude(plug_plan, 17 mm)
   sketch cap_plan on board.top { cap = circle(d: 8 mm, center: [-14.8 mm, 29.3 mm]) }
   cap = extrude(cap_plan, 12 mm)
+  // The battery's plug, and the plugs of the power switch and the charge button
+  sketch battery_plug_plan on board.top { plug = rect(6 mm, 16 mm, center: [-16 mm, -20 mm]) }
+  battery_plug = extrude(battery_plug_plan, 6 mm)
+  sketch switch_plug_plan on board.top { plugs = rect(5.1 mm, 2.6 mm, center: [-44.8 mm, -15 mm]) + rect(5.1 mm, 2.6 mm, center: [-36 mm, -15 mm]) }
+  switch_plugs = extrude(switch_plug_plan, 17 mm)
   frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

@@ -21,7 +21,7 @@ what they are told, the bridge is a dumb relay. Reset = one function call.
 |---|---|
 | `shared/OvercookedComm/` | ESP-NOW protocol: typed messages, per-peer acks/retries. **Wire format source of truth.** |
 | `shared/TagReader/` | `PresenceTracker` (pure logic, native-tested) + `PresenceReader` (RC522, WUPA polling) |
-| `shared/StationCore/` | `Display` (LEDs), `Session` (Hello/Welcome/heartbeat), `Station` (glue), `StationTask` interface, `StandardWiring.h` (pin map), `StandardStation.h` (one-object station) |
+| `shared/StationCore/` | `Display` (LEDs), `Session` (Hello/Welcome/heartbeat), `Station` (glue), `StationTask` interface, `StandardWiring.h` (pin map), `StandardStation.h` (one-object station), `BatteryLevel.h` (pure charge math, native-tested) + `BatteryMonitor` (charge button, charger status, low warning; only does anything on the board in `hardware/`) |
 | `overcooked_cutting_board/` | Station: `PressTask` counts limit-switch presses (GPIO14). Also has the `native` unit-test env |
 | `overcooked_pan/` | Station: `JoystickPatternTask` (analog X/Y GPIO34/35), pure `PatternTracker` (circle / zigzag / hold / shake), native tests, and `PatternOled` (SSD1306 128x64 on I2C SDA GPIO21 / SCL GPIO22: the gesture icon, time bar, BURNT!). The Simon Says rules (random gesture per step, time bonus, burn) are server-side in `kinds.SimonPan` |
 | `deep_fryer_station/` | Station: `FryTask` (HC-SR04 hand height GPIO4/35, SSD1306 OLED I2C GPIO21/22), pure `fryer::ProgressTracker`/`overlaps()` (target overlap + fill/drain scoring), native tests |
@@ -112,7 +112,7 @@ cd overcooked_game && .venv/bin/python -m pytest -q          # 115 tests, ~0.5 s
 
 # Firmware. `pio` is NOT on PATH; it lives in ~/.platformio/penv/bin
 PIO=~/.platformio/penv/bin/pio
-cd overcooked_cutting_board && $PIO run && $PIO test -e native   # 6 tests
+cd overcooked_cutting_board && $PIO run && $PIO test -e native   # 11 tests
 cd overcooked_pan           && $PIO run && $PIO test -e native   # 8 tests
 cd deep_fryer_station       && $PIO run && $PIO test -e native   # 8 tests
 cd sink_station             && $PIO run && $PIO test -e native   # 8 tests

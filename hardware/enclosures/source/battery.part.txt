@@ -1,0 +1,11 @@
+partdown 3
+part "3.7 V battery" {
+  // The outer size of a 2,000 mAh LiPo pack (Adafruit 2011)
+  bought
+  mass 34 g
+  color "#b9bec6"
+  sketch plan on xy(5 mm) { pack = rect(60 mm, 36 mm, corner: 2 mm) }
+  pack = extrude(plan, 7 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

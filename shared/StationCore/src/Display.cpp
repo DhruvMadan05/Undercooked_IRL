@@ -1,5 +1,7 @@
 #include "Display.h"
 
+#include "BatteryLevel.h"
+
 namespace station {
 namespace {
 
@@ -43,6 +45,12 @@ Rgb patternColor(uint8_t pattern) {
 }
 
 constexpr uint8_t kPatternCount = 4;
+
+Rgb batteryColor(uint8_t percent) {
+  if (percent > 50) return {0, 255, 0};
+  if (percent > 20) return {255, 120, 0};
+  return {255, 0, 0};
+}
 
 } // namespace
 
@@ -90,12 +98,28 @@ void Display::clearProgress() {
   progressShown_ = false;
 }
 
+void Display::showBattery(bool fitted, uint8_t percent, bool charging) {
+  batteryShown_ = true;
+  batteryFitted_ = fitted;
+  batteryPercent_ = percent;
+  batteryCharging_ = charging;
+}
+
 void Display::update(uint32_t now) {
   uint8_t n = strip_.numPixels();
   if (n > kMaxPixels) n = kMaxPixels;
   uint32_t frame[kMaxPixels] = {};
 
-  if (offline_) {
+  if (batteryShown_) {
+    if (!batteryFitted_) {
+      frame[0] = color(255, 255, 255);
+    } else {
+      uint8_t lit = battery::pixels(batteryPercent_, n);
+      if (batteryCharging_ && (now / 500) % 2 != 0) lit--;
+      Rgb c = batteryColor(batteryPercent_);
+      for (uint8_t i = 0; i < lit; i++) frame[i] = color(c.r, c.g, c.b);
+    }
+  } else if (offline_) {
     if ((now / 500) % 2 == 0) frame[0] = color(255, 0, 0);
   } else if (flashing_) {
     FlashSpec spec = flashSpec(flashMode_);
@@ -107,7 +131,7 @@ void Display::update(uint32_t now) {
     }
   }
 
-  if (!offline_ && !flashing_) {
+  if (!batteryShown_ && !offline_ && !flashing_) {
     switch (base_) {
       case DisplayMode::Idle:
         if (progressShown_) {
@@ -138,6 +162,10 @@ void Display::update(uint32_t now) {
       default:
         break;
     }
+  }
+
+  if (batteryLow_ && !batteryShown_ && now % kLowWinkEveryMs < kLowWinkMs) {
+    frame[n - 1] = color(255, 0, 0);
   }
 
   if (lastValid_ && memcmp(frame, lastFrame_, sizeof(uint32_t) * n) == 0) return;

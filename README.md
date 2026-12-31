@@ -103,7 +103,7 @@ About **$130** for a full 8-station kitchen. This is an estimate; swap in your r
 ## What's next
 
 1. **More levels:** new kitchens, bigger orders, and tougher recipes, so teams have to coordinate harder each round.
-2. **Better physical stations:** build the circuit board and 3D-printed housings designed in [`hardware/`](hardware/README.md), instead of loose breadboards, still on a budget.
+2. **Better physical stations:** build the battery-powered circuit board and 3D-printed housings designed in [`hardware/`](hardware/README.md), instead of loose breadboards, still on a budget.
 3. **More station types:** give the sink a real recipe, add new appliances, and show plate contents on their LEDs.
 4. **Bigger teams:** more players, more stations, and a full table-sized kitchen for team events.
 
@@ -167,6 +167,8 @@ X→GPIO34, Y→GPIO35, powered from 3V3 (`overcooked_pan/src/main.cpp`), deep f
 ECHO→GPIO35 through a 5V→3.3V divider) and SSD1306 OLED (SDA→GPIO21, SCL→GPIO22)
 (`deep_fryer_station/src/main.cpp`; these pins are my first guess, change them to match your build), sink
 joystick X→GPIO34, Y→GPIO35, powered from 3V3 (`sink_station/src/main.cpp`).
+The circuit board in [`hardware/`](hardware/README.md) adds a battery, with its charge shown on the LEDs at the press of a
+button (GPIO36, 19 and 23). A breadboard station without those works as before.
 
 ### Calibration (start of every game, or "Load last calibration")
 
@@ -227,7 +229,7 @@ Server (`overcooked_game/overcooked/`):
 
 ```sh
 cd overcooked_game && .venv/bin/pytest                  # protocol, calibration, gameplay, simulator, web
-cd overcooked_cutting_board && pio test -e native       # tag presence logic
+cd overcooked_cutting_board && pio test -e native       # tag presence logic, battery level
 cd overcooked_pan && pio test -e native                 # joystick pattern logic
 cd deep_fryer_station && pio test -e native              # hand/target overlap + progress scoring
 cd sink_station && pio test -e native                    # scrubbing logic

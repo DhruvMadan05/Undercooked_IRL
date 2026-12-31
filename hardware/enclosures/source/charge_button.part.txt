@@ -1,0 +1,17 @@
+partdown 3
+part "Charge button" {
+  // rough: a stand-in for an E-Switch PS1024A push button, which fits a 7.2 mm hole
+  bought
+  mass 3 g
+  color "#25282c"
+  sketch nut_plan on xz(-60 mm) { nut = circle(d: 11 mm, center: [27 mm, 21 mm]) }
+  nut = extrude(nut_plan, 2 mm, down: true)
+  sketch cap_plan on xz(-62 mm) { cap = circle(d: 5 mm, center: [27 mm, 21 mm]) }
+  cap = extrude(cap_plan, 5 mm, down: true)
+  sketch barrel_plan on xz(-60 mm) { barrel = circle(d: 6.8 mm, center: [27 mm, 21 mm]) }
+  barrel = extrude(barrel_plan, 4 mm)
+  sketch can_plan on xz(-57 mm) { can = circle(d: 11 mm, center: [27 mm, 21 mm]) }
+  can = extrude(can_plan, 16 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

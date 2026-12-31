@@ -1,0 +1,13 @@
+partdown 3
+part "Power switch" {
+  // Outer sizes of an E-Switch RA1113112R rocker
+  bought
+  mass 4 g
+  color "#25282c"
+  sketch bezel_plan on xz(-60 mm) { bezel = rect(15 mm, 21 mm, center: [48 mm, 21 mm], corner: 1 mm) }
+  bezel = extrude(bezel_plan, 2 mm, down: true)
+  sketch body_plan on xz(-60 mm) { body = rect(12 mm, 18.8 mm, center: [48 mm, 21 mm]) }
+  body = extrude(body_plan, 19.5 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

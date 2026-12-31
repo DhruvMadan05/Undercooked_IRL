@@ -6,7 +6,7 @@ part "Stove shell" {
   or made by print(walls: 3, infill: 15), material "PETG"
 
   // The shell that every station shares, with the reader where this one needs it
-  use shared = part("chassis.part", reader_x: 38 mm, reader_y: 18 mm)
+  use shared = part("battery_chassis.part", reader_x: 38 mm, reader_y: 18 mm)
   body = import(shared)
 
   // 0.96 inch OLED, 27.5 x 27.5: its corners rest on these posts

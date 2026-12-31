@@ -22,10 +22,16 @@
 //
 // WS2812B strip (5 pixels), also on the left header:
 //   Strip DIN -> GPIO13   (via ~330 ohm series resistor, next to the GND pin)
-//   Strip 5V  -> 5V       (bottom pin of left header, USB 5V)
+//   Strip 5V  -> 5V       (bottom pin of left header, USB 5V; on the station board,
+//                          the battery or USB, whichever is feeding it)
 //   Strip GND -> GND      (must share ground with the ESP32)
 // Despite the "SPI" in the product name, WS2812B is a single-wire protocol:
 // only DIN is needed (DOUT is for chaining more pixels).
+//
+// Battery, on the station board in hardware/pcb (nothing to wire on a breadboard):
+//   half the battery's voltage -> GPIO36 (VP; an ADC1 pin, as ADC2 stops while WiFi is on)
+//   charger's status output    -> GPIO19 (low while charging)
+//   charge button              -> GPIO23, other side to GND
 
 #include <stdint.h>
 
@@ -40,5 +46,9 @@ constexpr uint8_t kRfidRst = 27;
 constexpr uint8_t kLedPin = 13;
 constexpr uint8_t kLedCount = 5;
 constexpr uint8_t kLedBrightness = 80; // 0-255
+
+constexpr uint8_t kBatterySense = 36;
+constexpr uint8_t kBatteryCharging = 19;
+constexpr uint8_t kBatteryButton = 23;
 
 } // namespace wiring

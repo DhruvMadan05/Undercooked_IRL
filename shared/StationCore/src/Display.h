@@ -3,13 +3,17 @@
 // loop and it redraws (only when the picture changed).
 //
 // What is on the strip, highest priority first:
-//   1. offline    - server not answering: one red pixel blinks slowly
-//   2. a flash    - one-shot Calibrated / Success / Reject, then back to 3.
-//   3. the base   - the last persistent mode from the server (Idle, Burnt,
+//   1. battery    - while the charge button shows it: more pixels = more charge,
+//                   green above half, amber above 20%, else red. The top pixel
+//                   blinks while charging. One white pixel = no battery.
+//   2. offline    - server not answering: one red pixel blinks slowly
+//   3. a flash    - one-shot Calibrated / Success / Reject, then back to 4.
+//   4. the base   - the last persistent mode from the server (Idle, Burnt,
 //                   GameOver, PlateClean, PlateDirty, PatternCue). Idle shows the
 //                   task's progress bar while a task is running, and nothing
 //                   otherwise. PatternCue fills the strip in the colour of the
 //                   joystick pattern to do now (see patternColor in Display.cpp).
+// Over 2 to 4, a low battery makes the last pixel wink red every few seconds.
 
 #include <Adafruit_NeoPixel.h>
 #include <OvercookedComm.h>
@@ -40,8 +44,15 @@ class Display : public DisplaySink {
 
   void setOffline(bool offline) override { offline_ = offline; }
 
+  // Covers everything else until hideBattery().
+  void showBattery(bool fitted, uint8_t percent, bool charging);
+  void hideBattery() { batteryShown_ = false; }
+  void setBatteryLow(bool low) { batteryLow_ = low; }
+
  private:
   static constexpr uint8_t kMaxPixels = 16;
+  static constexpr uint32_t kLowWinkEveryMs = 5000;
+  static constexpr uint32_t kLowWinkMs = 200;
 
   uint32_t color(uint8_t r, uint8_t g, uint8_t b) const;
   uint8_t litFor(uint32_t value, uint32_t goal, uint8_t count) const;
@@ -50,6 +61,12 @@ class Display : public DisplaySink {
   uint8_t brightness_;
 
   bool offline_ = false;
+
+  bool batteryShown_ = false;
+  bool batteryFitted_ = false;
+  uint8_t batteryPercent_ = 0;
+  bool batteryCharging_ = false;
+  bool batteryLow_ = false;
 
   oc::DisplayMode base_ = oc::DisplayMode::Idle;
   uint8_t baseLevel_ = 0;

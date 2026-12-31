@@ -15,6 +15,7 @@
 #include <SPI.h>
 #include <WiFi.h>
 
+#include "BatteryMonitor.h"
 #include "Display.h"
 #include "StandardWiring.h"
 #include "Station.h"
@@ -31,6 +32,7 @@ class StandardStation {
         reader_(rfid_),
         strip_(wiring::kLedCount, wiring::kLedPin, NEO_GRB + NEO_KHZ800),
         display_(strip_, wiring::kLedBrightness),
+        battery_(wiring::kBatterySense, wiring::kBatteryCharging, wiring::kBatteryButton),
         station_(kind, reader_, display_, task, extraDisplay) {}
 
   // Call from setup(), after Serial.begin().
@@ -44,18 +46,23 @@ class StandardStation {
       while (true) delay(1000);
     }
     station_.begin();
+    battery_.begin();
 
     Serial.print("My MAC: ");
     Serial.println(WiFi.macAddress());
   }
 
-  void update(uint32_t now) { station_.update(now); }
+  void update(uint32_t now) {
+    battery_.update(now, display_);
+    station_.update(now);
+  }
 
  private:
   MFRC522 rfid_;
   tagreader::PresenceReader reader_;
   Adafruit_NeoPixel strip_;
   Display display_;
+  BatteryMonitor battery_;
   Station station_;
 };
 

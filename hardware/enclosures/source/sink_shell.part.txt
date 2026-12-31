@@ -6,7 +6,7 @@ part "Sink shell" {
   or made by print(walls: 3, infill: 15), material "PETG"
 
   // The shell that every station shares, with the reader where this one needs it
-  use shared = part("chassis.part", reader_x: 38 mm, reader_y: 14 mm)
+  use shared = part("battery_chassis.part", reader_x: 38 mm, reader_y: 14 mm)
   body = import(shared)
 
   // KY-023 joystick, 34 x 26: its corners rest on these posts

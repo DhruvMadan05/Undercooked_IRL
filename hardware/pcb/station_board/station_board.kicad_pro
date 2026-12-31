@@ -301,7 +301,7 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": -1,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.8,
+        "track_width": 0.6,
         "tuning_profile": "",
         "via_diameter": 1.0,
         "via_drill": 0.5,
@@ -316,7 +316,7 @@
     "netclass_patterns": [
       {
         "netclass": "Power",
-        "pattern": "+5V"
+        "pattern": "VBUS"
       },
       {
         "netclass": "Power",
@@ -324,7 +324,15 @@
       },
       {
         "netclass": "Power",
-        "pattern": "/LED_5V"
+        "pattern": "/VSYS"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/BATT"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/BATT_ON"
       },
       {
         "netclass": "Power",

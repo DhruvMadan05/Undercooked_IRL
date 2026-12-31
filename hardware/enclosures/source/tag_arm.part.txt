@@ -1,0 +1,27 @@
+partdown 3
+part "Serving arm" {
+  material "PLA"
+  color "#f1eee6"
+  made by print(walls: 4, infill: 30)
+  or made by print(walls: 4, infill: 30), material "PETG"
+
+  param thick = 9 mm in 8..10 mm "Thickness"
+
+  // Both a handle and the plate's tag: with the box pushed up against a station's right side, it lies over that station's reader
+  sketch plan on xy { outline = rect(104 mm, 36 mm, center: [-90 mm, 11 mm], corner: [16 mm, 5 mm, 5 mm, 16 mm]) }
+  arm = extrude(plan, thick)
+  soft_edge = chamfer(edges(arm.top, arm.sides), 1.5 mm)
+  // why: clears the other station's lid by 1 mm, so it can't catch on it
+  sketch clear_plan on xy(1 mm) { outline = rect(70 mm, 40 mm, center: [-115 mm, 11 mm]) }
+  clearance_step = cut(clear_plan, depth: 2 mm)
+  // why: the NFC sticker goes here, up to 30 mm across, 42 mm out from the box, as the readers are 42 mm in
+  sketch tag_plan on xy(1.4 mm) { ring_mark = circle(d: 32.6 mm, center: [-122 mm, 11 mm]) - circle(d: 31 mm, center: [-122 mm, 11 mm]) }
+  tag_mark = cut(tag_plan, depth: 1 mm)
+  // why: a long foot keeps the pull on the screws low
+  arm_screws = hole(arm.bottom, at: [[-73 mm, -1 mm], [-73 mm, -21 mm], [-43 mm, -1 mm], [-43 mm, -21 mm]], d: 2.6 mm, depth: 7.6 mm)
+  sketch word_plan on arm.top { word = text("SERVE", height: 9 mm, font: bold, at: [-112 mm, 6.5 mm], align: center) }
+  word = cut(word_plan, depth: 0.6 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(arm.top, at: [0, 0])
+}

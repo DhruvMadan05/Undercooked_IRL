@@ -16,13 +16,14 @@ assembly "Undercooked stations" {
   joint fryer_place = fixed(fryer_spot, fryer.base.seat, same_way: true)
   frame sink_spot = place(origin: [285 mm, 95 mm, 0], z: [0, 0, 1])
   joint sink_place = fixed(sink_spot, sink.base.seat, same_way: true)
-  frame plate_spot = place(origin: [-190 mm, -95 mm, 0], z: [0, 0, 1])
-  joint plate_place = fixed(plate_spot, plate.base.seat, same_way: true)
-  frame delivery_spot = place(origin: [0 mm, -95 mm, 0], z: [0, 0, 1])
+  // Carried or slid up to the right side of the delivery station or the sink
+  frame plate_spot = place(origin: [170 mm, -125 mm, 0], z: [1, 0, 0], x: [0, 1, 0])
+  joint plate_slide = prismatic(plate_spot, plate.base.slide, same_way: true, limit: -105..0 mm, at: 0 mm)
+  frame delivery_spot = place(origin: [-95 mm, -125 mm, 0], z: [0, 0, 1])
   joint delivery_place = fixed(delivery_spot, delivery.base.seat, same_way: true)
-  frame bridge_spot = place(origin: [190 mm, -95 mm, 0], z: [0, 0, 1])
+  frame bridge_spot = place(origin: [-285 mm, -125 mm, 0], z: [0, 0, 1])
   joint bridge_place = fixed(bridge_spot, bridge.base.seat, same_way: true)
   // In front of the stations, ready to pick up
-  frame foods_spot = place(origin: [0, -205 mm, 0], z: [0, 0, 1])
+  frame foods_spot = place(origin: [0, -240 mm, 0], z: [0, 0, 1])
   joint foods_place = fixed(foods_spot, foods.patty.seat, same_way: true)
 }

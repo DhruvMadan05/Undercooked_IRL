@@ -6,7 +6,7 @@ part "Delivery counter shell" {
   or made by print(walls: 3, infill: 15), material "PETG"
 
   // The shell that every station shares, with the reader where this one needs it
-  use shared = part("chassis.part", reader_x: 38 mm, reader_y: 8 mm)
+  use shared = part("battery_chassis.part", reader_x: 38 mm, reader_y: 8 mm)
   body = import(shared)
 
   // The part on top is screwed on from inside
@@ -19,8 +19,8 @@ part "Delivery counter shell" {
 
   // Engraved, so that the lid still prints flat on the bed
   sketch marks_plan on xy(40 mm) {
-    m0 = circle(d: 40 mm, center: [38 mm, 0 mm]) - circle(d: 37 mm, center: [38 mm, 0 mm])
-    m1 = text("PLATE", height: 6 mm, font: bold, at: [38 mm, -3 mm], align: center)
+    m0 = circle(d: 40 mm, center: [38 mm, 11 mm]) - circle(d: 37 mm, center: [38 mm, 11 mm])
+    m1 = text("PLATE", height: 6 mm, font: bold, at: [38 mm, 8 mm], align: center)
   }
   marks = cut(marks_plan, depth: 0.6 mm)
 

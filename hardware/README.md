@@ -1,7 +1,8 @@
 # Station hardware
 
 One circuit board and one printed base fit every station and the bridge. What changes from station to
-station is the printed top and which connectors you solder on.
+station is the printed top and which parts you solder on. Every station runs on its own battery and charges
+through its ESP32's USB port. The bridge stays plugged into the laptop, so it has no battery.
 
 ![All seven enclosures and the five foods](enclosures/docs/all_stations.png)
 
@@ -27,45 +28,84 @@ knows electronics and 3D printing look the design over before players use it.
    modules, which vary by seller. The fit test has every mount on one small plate: try your modules on it
    before you print a whole shell.
 
+4. **Battery plug.** Hold the battery's plug against the + and - marks at J7 before you push it in. Packs from
+   other sellers are often wired the other way round, and a reversed one destroys the charger.
+
 ## Circuit board
 
-80 x 64 mm, two layers, all through-hole, four M3 mounting holes. It uses the pins that the firmware already
-uses, so no code changes. The ESP32 plugs into sockets and is powered over its own USB port.
+80 x 64 mm, two layers, four M3 mounting holes. The ESP32 plugs into sockets. The battery parts are small
+surface-mount ones under it, on pads made long for hand soldering, or a board house can fit them. Solder those
+first, before the sockets.
 
 ![Station board](pcb/station_board/docs/board_3d.png)
 
 | Connector | Goes to | Pins, in order |
 |---|---|---|
 | J1 | RC522 | SDA 32, SCK 33, MOSI 25, MISO 26, IRQ (unused), GND, RST 27, 3V3 |
-| J2 | LED strip | 5V, DIN 13, GND |
+| J2 | LED strip | V+ (battery or USB), DIN 13, GND |
 | J3 | Limit switch (COM and NO) | 14, GND |
 | J4 | Joystick (KY-023) | GND, 3V3, VRX 34, VRY 35, SW 14 |
 | J5 | HC-SR04 | 5V, TRIG 4, ECHO 35, GND |
 | J6 | OLED (SSD1306) | GND, 3V3, SCL 22, SDA 21 |
+| J7 | Battery | -, + |
+| J8 | Power switch | either way round |
+| J9 | Charge button | 23, GND, either way round |
 
 The joystick's Y output and the HC-SR04's echo share GPIO35, so **JP1 picks one**. Echo goes through R2 and R3,
-which bring its 5 V down to 3.3 V. D1 drops the strip's supply to about 4.2 V, so that it reads the ESP32's
-3.3 V data reliably.
+which bring its 5 V down to 3.3 V. The sensor gets its 5 V from U5, as the battery alone gives less. The board
+also reads the battery on GPIO36 and the charger on GPIO19.
 
 Solder only what the station needs:
 
 | Station | Parts | JP1 |
 |---|---|---|
-| Every station | U1 sockets, J1, C2, J2, D1, C1, R1 | |
+| Every station | U1 sockets, J1, J2, C1, C2, R1, and the battery parts: U3, U4, D1, D2, J7, J8, J9, C3 to C6, C10, R4 to R6 | |
 | Cutting board | + J3 | open |
 | Frying pan | + J4, J6 | 1-2 (joystick) |
 | Sink | + J4 | 1-2 (joystick) |
-| Deep fryer | + J5, J6, R2, R3 | 2-3 (echo) |
+| Deep fryer | + J5, J6, R2, R3, U5, C7, C8, C9 | 2-3 (echo) |
 | Dinner plate, delivery | nothing more | open |
 | Bridge | U1 sockets, J1, C2 only | open |
 
-D1 and C1 have a direction. Match the band on D1 and the minus stripe on C1 to the marks on the board.
+D1, D2 and C1 have a direction. Match the bands on the diodes and the minus stripe on C1 to the marks on the
+board. `fab/bom.csv` has the part numbers.
+
+## Battery and charging
+
+For each station except the bridge:
+
+| Part | Which | Where |
+|---|---|---|
+| Battery | Adafruit 2011: 3.7 V, 2,000 mAh LiPo with a protection circuit, 60 x 36 x 7 mm | [DigiKey 1528-1857-ND](https://www.digikey.com/en/products/detail/adafruit-industries-llc/2011/6612469) |
+| Power switch | E-Switch RA1113112R rocker | DigiKey EG5619-ND |
+| Charge button | E-Switch PS1024ABLK push button | DigiKey EG2011-ND |
+
+**One USB cable does it all.** Plug it into the ESP32 through the opening in the back of the box. It charges the
+battery, runs the station and flashes its firmware, so the box stays shut. Charging works with the power switch
+off. At 300 mA, a full charge should take 7 to 8 hours.
+
+**Press the BATTERY button** to see the charge on the front lights for three seconds:
+
+| Lights | Meaning |
+|---|---|
+| 1 to 5 lit | About 20% each. Green above 50%, amber above 20%, red below that |
+| The top lit one blinks | Charging |
+| One white | No battery found |
+| Last light winks red every 5 seconds, unasked | 15% or less: charge it soon |
+
+The station must be on, or plugged in, for its lights to work. The level is worked out from the battery's voltage,
+so expect it to be off by 10 points or more. A charge should last around 10 hours of play, but that is an estimate
+from typical current draws. Nobody has measured it.
+
+**LiPo safety.** A damaged or badly charged LiPo can catch fire. The charger has no temperature sensor or timer, so
+use only a pack with its own protection circuit, stay nearby while it charges, and never use one that is swollen,
+dented or punctured. Have someone who knows LiPo charging check the first board before you connect a battery.
 
 ## Printed parts
 
 Every station is 160 x 120 mm, so it should fit a 180 mm bed. PLA, 0.2 mm layers, 3 walls, 15% infill, no
-supports. Give `chop_pad`, `tap` and `arch` 4 walls and 30% infill, as they take the most force. Seven
-stations and the bridge's phone stand need about 1.35 kg of filament.
+supports. Give `chop_pad`, `tap`, `arch`, `serving_arm` and `carry_handle` 4 walls and 30% infill, as they
+take the most force. All seven boxes and one of each food need about 1.5 kg of filament.
 
 | Station | Print |
 |---|---|
@@ -74,7 +114,7 @@ stations and the bridge's phone stand need about 1.35 kg of filament.
 | Frying pan | `stove_shell`, `pan` |
 | Deep fryer | `fryer_shell`, `basket` |
 | Sink | `sink_shell`, `basin`, `tap` |
-| Dinner plate | `plate_shell`, `plate`, and `plate_token` and `token_stand` with that plate's number |
+| Dinner plate | `plate_shell`, `plate`, `serving_arm`, `carry_handle` |
 | Delivery | `delivery_shell`, `arch`, `bell` |
 | Bridge | `bridge_shell`, `phone_stand` (holds a phone showing the scoreboard) |
 
@@ -99,19 +139,21 @@ One piece for each food tag in `overcooked_game/level.toml`. All twelve need abo
 - A reader reads one tag at a time. To build a burger, touch each food to the plate in turn: the game remembers what
   is already on it.
 
-### Serving tokens
+### Carrying the plate
 
-The plate stays on its station. To serve, carry its token, a small silver cloche, to the delivery station, and to the
-sink when the plate needs washing. The game sees the token's NFC sticker as the plate's tag, so no code changes.
+The whole plate box goes from station to station, with the food on it.
 
-- Stick the plate's NFC sticker inside the ring under the token.
-- The token waits on a stand on the plate station, 87 mm from the reader's middle, so the reader shouldn't pick it up.
-- The files are numbered 1 and 2, as the level has two plates. During calibration, touch plate station 1 and token 1
-  first, because the game pairs them in that order.
+- Stick the plate's NFC sticker inside the ring under the serving arm, near its tip. The arm sticks out of the box's
+  left side.
+- Lift the box by the arm and the handle on the right, using both hands.
+- To deliver or wash up, set the plate box against the **right side** of the delivery station or the sink, fronts
+  lined up. The arm then lies over that station's reader, 1 mm above its lid. Keep about 25 cm of table free there.
+- It fits the bridge the same way, for calibration.
+- With two plate boxes, touch plate station 1 and then its own sticker first, as the game pairs them in that order.
 
 ### Which way up
 
-If you turn a part in the slicer: shells, `chop_pad` and `fit_test` print top face down, `arch` and `diffuser` on
+If you turn a part in the slicer: shells, `chop_pad`, `serving_arm` and `fit_test` print top face down, `arch` and `diffuser` on
 their backs, `tap` on its side, `tomato_top` with its star down, and the rest on their undersides.
 
 ### Screws and springs
@@ -123,7 +165,8 @@ Screws go straight into the plastic.
 | Base to shell | 4 x M3x10 |
 | Circuit board to base | 4 x M3x6 |
 | RC522 and each other module | up to 4 x M3x6 with washers each |
-| Pan, basket, basin, tap, plate, token stand, arch, bell, phone stand | M3x8, from inside the shell |
+| Serving arm, carry handle | 4 x M3x10 each, from inside the shell |
+| Pan, basket, basin, tap, plate, arch, bell, phone stand | M3x8, from inside the shell |
 | Chop pad | 4 x M3x12 and 4 ballpoint-pen springs |
 
 ### Putting a station together
@@ -132,12 +175,17 @@ Screws go straight into the plastic.
    bridge needs the diffuser but no LEDs.
 2. Screw the top piece on from inside the shell.
 3. Screw the RC522 under the lid, antenna side up, below the ring marked on top. It sits 1 mm under the lid so
-   that it can read sticker tags. Stick tags to the **underside** of food and serving tokens, and keep them off metal, which
-   blocks them.
+   that it can read sticker tags. Stick tags to the **underside** of the food and the serving arm, and keep them
+   off metal, which blocks them.
 4. Screw in the station's own module. On the cutting board, slide the limit switch up until it clicks just before
    the pad reaches the bottom of its 3 mm travel, then tighten it.
-5. Screw the circuit board to the base, with its USB port at the opening in the back, and plug everything in.
-6. Test the station with the game before you screw the base on.
+5. Snap the rocker switch into the POWER opening and fix the push button in the BATTERY one with its nut. Solder a
+   two-pin lead to each. The bridge has neither.
+6. Screw the circuit board to the base, with its USB port at the opening in the back. Stick the battery flat between
+   the four corners on the base with double-sided foam tape. Keep screws and sharp wire ends away from it.
+7. With the switch off, check the battery plug against the + and - marks, then plug everything in.
+8. Test the station with the game before you screw the base on.
 
 In a simulation, the cutting board took a 200 N chop (about 20 kg) on its weakest corner with an estimated
-safety factor of 3.3. That is a calculation, not a test of a real print. Chop with a hand or a toy knife.
+safety factor of 3.3. The plate's serving arm came out at 3.3 and its carry handle at 5.2, each pulled with 30 N
+(about 3 kg). These are calculations, not tests of a real print. Chop with a hand or a toy knife.
