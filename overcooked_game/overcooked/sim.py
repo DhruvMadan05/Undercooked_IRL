@@ -5,7 +5,7 @@ SimBridge implements the same LineTransport as the real serial port and speaks
 the bridge's line protocol, so the real BridgeLink, protocol codec and Game are
 all exercised. Each SimStation follows the same rules as the station firmware
 (shared/StationCore/src/Station.cpp): announce with Hello until welcomed, then
-heartbeat; TagPlaced -> wait for Accept / Reject; report progress and TaskDone;
+heartbeat and battery level; TagPlaced -> wait for Accept / Reject; report progress and TaskDone;
 TagRemoved with its progress.
 """
 
@@ -31,6 +31,7 @@ class SimStation:
         self.state = "empty"  # empty | awaiting | active | passive | rejected | finished
         self.goal = 0
         self.progress = 0
+        self.battery = p.Battery(p.BatteryState.IN_USE, 100)
         self._last_heard = 0.0
         self._next_send = 0.0
 
@@ -104,6 +105,8 @@ class SimStation:
             return
         self._next_send = now + HEARTBEAT_S
         self._tx(p.Heartbeat(self.kind) if self.connected else p.Hello(self.kind))
+        if self.connected:
+            self._tx(self.battery)
 
 
 @dataclass
@@ -122,7 +125,8 @@ class SimBridge:
             kind = p.KIND_BY_NAME[kind_name]
             for n in range(count):
                 mac = f"02000000{int(kind):02X}{n + 1:02X}"
-                self.stations[mac] = SimStation(self, mac, kind)
+                station = self.stations[mac] = SimStation(self, mac, kind)
+                station.battery = p.Battery(p.BatteryState.IN_USE, max(30, 100 - 9 * len(self.stations)))
 
         self.tags: list[SimTag] = [SimTag("calibration", bytes([0xCA, 0xFE, 0x00, 0x01]))]
         for name, ing in level.ingredients.items():

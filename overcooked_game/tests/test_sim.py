@@ -58,6 +58,8 @@ async def test_stations_handshake(rig):
     assert len(rig.game.stations) == 6
     assert all(s.online for s in rig.game.stations.values())
     assert all(s.connected for s in rig.sim.stations.values())
+    levels = {s.mac: s.battery.percent for s in rig.game.stations.values()}
+    assert levels == {mac: s.battery.percent for mac, s in rig.sim.stations.items()}
 
 
 async def test_calibrate_and_play_a_round(rig):

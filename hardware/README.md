@@ -50,16 +50,27 @@ first, before the sockets.
 | J7 | Battery | -, + |
 | J8 | Power switch | either way round |
 | J9 | Charge button | 23, GND, either way round |
+| J10 | Spare pins | GND, 3V3, V+ (battery or USB), 39, 4, 5, 15 |
+| J11 | Spare I2C, on the same two pins as the OLED | GND, 3V3, SCL 22, SDA 21 |
 
 The joystick's Y output and the HC-SR04's echo share GPIO35, so **JP1 picks one**. Echo goes through R2 and R3,
 which bring its 5 V down to 3.3 V. The sensor gets its 5 V from U5, as the battery alone gives less. The board
-also reads the battery on GPIO36 and the charger on GPIO19.
+also reads the battery on GPIO36 and the charger on GPIO19, and drives the buzzer from GPIO18.
+
+**Spare connectors.** Leave J10 and J11 empty until you add something to a station:
+
+- J11 takes most small I2C sensors and screens. Two parts share it only if their I2C addresses differ, and the pan
+  and fryer's OLED already uses 0x3C.
+- On J10, pin 39 can only read. Pin 4 is free everywhere but on the fryer. Pins 5 and 15 are free, but nothing may
+  hold them low while the ESP32 starts.
+- Every signal pin is 3.3 V only. V+ is about 3 to 4.7 V, so don't wire a signal to it. Keep what you add under
+  about 100 mA, as the regulator and battery also feed the rest.
 
 Solder only what the station needs:
 
 | Station | Parts | JP1 |
 |---|---|---|
-| Every station | U1 sockets, J1, J2, C1, C2, R1, and the battery parts: U3, U4, D1, D2, J7, J8, J9, C3 to C6, C10, R4 to R6 | |
+| Every station | U1 sockets, J1, J2, C1, C2, R1, the buzzer parts: BZ1, Q1, R7, D3, and the battery parts: U3, U4, D1, D2, J7, J8, J9, C3 to C6, C10, R4 to R6 | |
 | Cutting board | + J3 | open |
 | Frying pan | + J4, J6 | 1-2 (joystick) |
 | Sink | + J4 | 1-2 (joystick) |
@@ -67,8 +78,25 @@ Solder only what the station needs:
 | Dinner plate, delivery | nothing more | open |
 | Bridge | U1 sockets, J1, C2 only | open |
 
-D1, D2 and C1 have a direction. Match the bands on the diodes and the minus stripe on C1 to the marks on the
-board. `fab/bom.csv` has the part numbers.
+D1, D2, D3, C1 and BZ1 have a direction. Match the bands on the diodes, the minus stripe on C1 and the + on BZ1 to
+the marks on the board. The code tells this board from a breadboard by Q1 and R7, so without them the battery
+features stay off too. `fab/bom.csv` has the part numbers.
+
+## Buzzer
+
+BZ1 is a Same Sky CEM-1203(42), 12 mm across and rated at least 85 dB at 10 cm
+([DigiKey 102-1153-ND](https://www.digikey.com/en/products/detail/same-sky-formerly-cui-devices/CEM-1203-42/412412)).
+Its sound leaves through the slots in the box's left side. Every station but the bridge has one.
+
+| Sound | Meaning |
+|---|---|
+| Rising tune | Task done, or an order delivered |
+| Two low buzzes | That tag doesn't belong here |
+| Short blip | Pan: that gesture counted, here is the next one |
+| Quick beeps that don't stop | Pan: the food is about to burn |
+| Falling tune | Pan: burnt |
+| Two blips | Station calibrated |
+| One long tone | Round over |
 
 ## Battery and charging
 
@@ -93,6 +121,8 @@ off. At 300 mA, a full charge should take 7 to 8 hours.
 | One white | No battery found |
 | Last light winks red every 5 seconds, unasked | 15% or less: charge it soon |
 
+The scoreboard also shows every station's charge on its tile, and its log warns once when one falls to 15%.
+
 The station must be on, or plugged in, for its lights to work. The level is worked out from the battery's voltage,
 so expect it to be off by 10 points or more. A charge should last around 10 hours of play, but that is an estimate
 from typical current draws. Nobody has measured it.
@@ -102,6 +132,8 @@ use only a pack with its own protection circuit, stay nearby while it charges, a
 dented or punctured. Have someone who knows LiPo charging check the first board before you connect a battery.
 
 ## Printed parts
+
+![Back and left side of a station: power switch, battery button, USB opening and sound slots](enclosures/docs/back_and_side.png)
 
 Every station is 160 x 120 mm, so it should fit a 180 mm bed. PLA, 0.2 mm layers, 3 walls, 15% infill, no
 supports. Give `chop_pad`, `tap`, `arch`, `serving_arm` and `carry_handle` 4 walls and 30% infill, as they

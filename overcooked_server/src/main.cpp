@@ -164,6 +164,7 @@ void relayStationMessages() {
   const oc::MsgType types[] = {
       oc::MsgType::Hello,     oc::MsgType::Heartbeat, oc::MsgType::TagPlaced,
       oc::MsgType::TagRemoved, oc::MsgType::TaskProgress, oc::MsgType::TaskDone,
+      oc::MsgType::Battery,
   };
   for (oc::MsgType type : types) {
     uint8_t typeId = (uint8_t)type;

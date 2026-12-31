@@ -77,6 +77,8 @@ button.small { padding: 4px 10px; font-size: 13px; }
 .station .head { display: flex; align-items: center; gap: 8px; }
 .station .icon { font-size: 22px; }
 .station .name { font-weight: 700; flex: 1; }
+.battery { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.battery.low { color: var(--bad); font-weight: 700; }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--bad); flex: none; }
 .dot.on { background: var(--good); }
 .station .what { margin-top: 8px; min-height: 22px; }

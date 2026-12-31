@@ -32,6 +32,12 @@
 //   half the battery's voltage -> GPIO36 (VP; an ADC1 pin, as ADC2 stops while WiFi is on)
 //   charger's status output    -> GPIO19 (low while charging)
 //   charge button              -> GPIO23, other side to GND
+//
+// Buzzer, also only on the station board: a transistor's base -> GPIO18.
+// Buzzer::begin() uses it to tell the board from a breadboard.
+//
+// Spare on the board: J10 brings out GPIO39 (reads only), 4 (the fryer uses it),
+// 5 and 15 (don't hold them low while the ESP32 starts), and J11 the I2C pins 21 / 22.
 
 #include <stdint.h>
 
@@ -50,5 +56,7 @@ constexpr uint8_t kLedBrightness = 80; // 0-255
 constexpr uint8_t kBatterySense = 36;
 constexpr uint8_t kBatteryCharging = 19;
 constexpr uint8_t kBatteryButton = 23;
+
+constexpr uint8_t kBuzzer = 18;
 
 } // namespace wiring

@@ -167,8 +167,11 @@ X→GPIO34, Y→GPIO35, powered from 3V3 (`overcooked_pan/src/main.cpp`), deep f
 ECHO→GPIO35 through a 5V→3.3V divider) and SSD1306 OLED (SDA→GPIO21, SCL→GPIO22)
 (`deep_fryer_station/src/main.cpp`; these pins are my first guess, change them to match your build), sink
 joystick X→GPIO34, Y→GPIO35, powered from 3V3 (`sink_station/src/main.cpp`).
-The circuit board in [`hardware/`](hardware/README.md) adds a battery, with its charge shown on the LEDs at the press of a
-button (GPIO36, 19 and 23). A breadboard station without those works as before.
+The circuit board in [`hardware/`](hardware/README.md) adds a buzzer (GPIO18) and a battery, with its charge shown on the
+scoreboard, and on the LEDs at the press of a button (GPIO36, 19 and 23). A breadboard station works as before.
+
+Battery levels reach the scoreboard only through a bridge with the current `overcooked_server` firmware, so reflash it
+together with the stations.
 
 ### Calibration (start of every game, or "Load last calibration")
 
@@ -229,7 +232,7 @@ Server (`overcooked_game/overcooked/`):
 
 ```sh
 cd overcooked_game && .venv/bin/pytest                  # protocol, calibration, gameplay, simulator, web
-cd overcooked_cutting_board && pio test -e native       # tag presence logic, battery level
+cd overcooked_cutting_board && pio test -e native       # tag presence logic, battery level, buzzer tunes
 cd overcooked_pan && pio test -e native                 # joystick pattern logic
 cd deep_fryer_station && pio test -e native              # hand/target overlap + progress scoring
 cd sink_station && pio test -e native                    # scrubbing logic

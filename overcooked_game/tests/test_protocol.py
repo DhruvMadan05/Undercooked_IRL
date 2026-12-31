@@ -23,6 +23,7 @@ MESSAGES = [
     p.Accept(UID, p.TaskKind.PRESSES, 200, 17, 1),
     p.Reject(UID),
     p.SetDisplay(p.DisplayMode.PLATE_DIRTY, 200),
+    p.Battery(p.BatteryState.CHARGING, 85),
 ]
 
 
@@ -73,6 +74,7 @@ def enum_values(header, enum_name):
 @pytest.mark.parametrize("name,enum", [
     ("MsgType", p.MsgType), ("StationKind", p.StationKind),
     ("TaskKind", p.TaskKind), ("DisplayMode", p.DisplayMode),
+    ("BatteryState", p.BatteryState),
 ])
 def test_enums_match_firmware(header, name, enum):
     assert enum_values(header, name) == {m.name: int(m) for m in enum}

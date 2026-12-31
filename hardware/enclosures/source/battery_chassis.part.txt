@@ -22,6 +22,10 @@ part "Shell with battery openings" {
   }
   words = cut(word_plan, depth: 0.6 mm)
 
+  // Lets the buzzer's sound out, level with its top
+  sketch sound_plan on yz(-76 mm) { slots = repeat(rect(2 mm, 14 mm), at: row(from: [-10.2 mm, 19 mm], to: [5.8 mm, 19 mm], count: 5)) }
+  sound_slots = cut(sound_plan, depth: 5 mm)
+
   frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
   frame print_bed = place(origin: [0, 0, 40 mm], z: [0, 0, 1])
 }

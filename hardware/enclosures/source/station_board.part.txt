@@ -21,7 +21,12 @@ part "Station board with ESP32" {
   // The battery's plug, and the plugs of the power switch and the charge button
   sketch battery_plug_plan on board.top { plug = rect(6 mm, 16 mm, center: [-16 mm, -20 mm]) }
   battery_plug = extrude(battery_plug_plan, 6 mm)
-  sketch switch_plug_plan on board.top { plugs = rect(5.1 mm, 2.6 mm, center: [-44.8 mm, -15 mm]) + rect(5.1 mm, 2.6 mm, center: [-36 mm, -15 mm]) }
+  sketch switch_plug_plan on board.top { plugs = rect(5.1 mm, 2.6 mm, center: [-44.8 mm, -12 mm]) + rect(5.1 mm, 2.6 mm, center: [-36 mm, -12 mm]) }
   switch_plugs = extrude(switch_plug_plan, 17 mm)
+  // Plugs on the two spare connectors, so that whatever is added later fits too
+  sketch spare_plug_plan on board.top { plugs = rect(17.9 mm, 2.6 mm, center: [-38.2 mm, -19.2 mm]) + rect(2.6 mm, 10.2 mm, center: [-59 mm, 25.6 mm]) }
+  spare_plugs = extrude(spare_plug_plan, 17 mm)
+  sketch buzzer_plan on board.top { buzzer = circle(d: 12 mm, center: [-53 mm, -2.2 mm]) }
+  buzzer = extrude(buzzer_plan, 9 mm)
   frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

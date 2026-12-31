@@ -157,6 +157,13 @@ function renderOrders(s) {
   setHTML($("orders"), html);
 }
 
+function batteryBadge(battery) {
+  if (!battery) return "";
+  const { percent, charging, low } = battery;
+  const title = charging ? "charging" : low ? "battery low, charge it soon" : "battery";
+  return `<span class="battery ${low ? "low" : ""}" title="${title}">${charging ? "⚡" : low ? "🪫" : "🔋"} ${percent}%</span>`;
+}
+
 function renderStations(s) {
   const html = s.stations.map((st) => {
     const what = st.item
@@ -165,7 +172,7 @@ function renderStations(s) {
     const pct = st.progress != null ? `<div class="bar ${st.note === "burnt" ? "low" : ""}"><i style="width:${Math.round(100 * st.progress)}%"></i></div>` : "";
     return `<div class="station ${st.online ? "" : "offline"}">
       <div class="head"><span class="icon">${ICONS[st.kind] || "?"}</span>
-        <span class="name">${esc(st.label)}</span><span class="dot ${st.online ? "on" : ""}" title="${st.online ? "online" : "offline"}"></span></div>
+        <span class="name">${esc(st.label)}</span>${batteryBadge(st.battery)}<span class="dot ${st.online ? "on" : ""}" title="${st.online ? "online" : "offline"}"></span></div>
       <div class="what">${what}</div>${pct}
       <div class="note">${esc(st.note || (st.calibrated ? "" : "not calibrated"))}</div></div>`;
   }).join("") || `<span class="empty">No stations have connected yet. Power them on near the bridge.</span>`;

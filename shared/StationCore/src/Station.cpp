@@ -4,17 +4,14 @@ namespace station {
 
 void Station::begin() {
   if (task_) task_->begin();
-  display_.begin();
-  display_.setOffline(true);
-  if (extraDisplay_) {
-    extraDisplay_->begin();
-    extraDisplay_->setOffline(true);
+  for (DisplaySink *display : displays_) {
+    display->begin();
+    display->setOffline(true);
   }
   session_.begin();
 
   session_.onChange([this](bool connected) {
-    display_.setOffline(!connected);
-    if (extraDisplay_) extraDisplay_->setOffline(!connected);
+    for (DisplaySink *display : displays_) display->setOffline(!connected);
   });
 
   // A server that just (re)started knows nothing about the tag on us.
@@ -142,28 +139,23 @@ void Station::update(uint32_t now) {
     }
   }
 
-  display_.update(now);
-  if (extraDisplay_) extraDisplay_->update(now);
+  for (DisplaySink *display : displays_) display->update(now);
 }
 
 void Station::setDisplayMode(oc::DisplayMode mode, uint8_t level) {
-  display_.setMode(mode, level);
-  if (extraDisplay_) extraDisplay_->setMode(mode, level);
+  for (DisplaySink *display : displays_) display->setMode(mode, level);
 }
 
 void Station::flashDisplay(oc::DisplayMode mode) {
-  display_.flash(mode);
-  if (extraDisplay_) extraDisplay_->flash(mode);
+  for (DisplaySink *display : displays_) display->flash(mode);
 }
 
 void Station::setDisplayProgress(uint16_t value, uint16_t goal) {
-  display_.setProgress(value, goal);
-  if (extraDisplay_) extraDisplay_->setProgress(value, goal);
+  for (DisplaySink *display : displays_) display->setProgress(value, goal);
 }
 
 void Station::clearDisplayProgress() {
-  display_.clearProgress();
-  if (extraDisplay_) extraDisplay_->clearProgress();
+  for (DisplaySink *display : displays_) display->clearProgress();
 }
 
 } // namespace station

@@ -35,6 +35,7 @@ void Session::update(uint32_t now) {
 
   if (connected_) {
     send<oc::MsgType::Heartbeat>({kind_});
+    if (batteryKnown_) send<oc::MsgType::Battery>(battery_);
   } else {
     oc::send<oc::MsgType::Hello>({kind_, kFirmwareVersion});
   }

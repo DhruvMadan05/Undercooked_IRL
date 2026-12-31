@@ -16,6 +16,7 @@
 #include <WiFi.h>
 
 #include "BatteryMonitor.h"
+#include "Buzzer.h"
 #include "Display.h"
 #include "StandardWiring.h"
 #include "Station.h"
@@ -25,15 +26,16 @@ namespace station {
 
 class StandardStation {
  public:
-  // extraDisplay: a second, independent display (e.g. the pan's OLED) driven
-  // off the same server messages as the LED strip - see DisplaySink.h.
+  // extraDisplay: another display (e.g. the pan's OLED) driven off the same
+  // server messages as the LED strip and the buzzer - see DisplaySink.h.
   StandardStation(oc::StationKind kind, StationTask *task = nullptr, DisplaySink *extraDisplay = nullptr)
       : rfid_(wiring::kRfidSs, wiring::kRfidRst),
         reader_(rfid_),
         strip_(wiring::kLedCount, wiring::kLedPin, NEO_GRB + NEO_KHZ800),
         display_(strip_, wiring::kLedBrightness),
         battery_(wiring::kBatterySense, wiring::kBatteryCharging, wiring::kBatteryButton),
-        station_(kind, reader_, display_, task, extraDisplay) {}
+        buzzer_(wiring::kBuzzer),
+        station_(kind, reader_, {&display_, &buzzer_, extraDisplay}, task) {}
 
   // Call from setup(), after Serial.begin().
   void begin() {
@@ -46,14 +48,17 @@ class StandardStation {
       while (true) delay(1000);
     }
     station_.begin();
-    battery_.begin();
+    if (buzzer_.fitted()) battery_.begin();
 
     Serial.print("My MAC: ");
     Serial.println(WiFi.macAddress());
   }
 
   void update(uint32_t now) {
-    battery_.update(now, display_);
+    if (buzzer_.fitted()) { // so this is the station board
+      battery_.update(now, display_);
+      station_.setBattery(battery_.message());
+    }
     station_.update(now);
   }
 
@@ -63,6 +68,7 @@ class StandardStation {
   Adafruit_NeoPixel strip_;
   Display display_;
   BatteryMonitor battery_;
+  Buzzer buzzer_;
   Station station_;
 };
 

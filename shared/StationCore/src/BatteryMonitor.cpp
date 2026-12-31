@@ -39,13 +39,17 @@ void BatteryMonitor::update(uint32_t now, Display &display) {
   }
   if (showing_ && (int32_t)(now - showUntil_) >= 0) showing_ = false;
 
-  bool charging = digitalRead(chargingPin_) == LOW;
-  display.setBatteryLow(low_ && !charging);
+  display.setBatteryLow(low_ && !charging());
   if (showing_) {
-    display.showBattery(battery::fitted(mv_), battery::percent(mv_), charging);
+    display.showBattery(battery::fitted(mv_), battery::percent(mv_), charging());
   } else {
     display.hideBattery();
   }
+}
+
+oc::BatteryMsg BatteryMonitor::message() const {
+  if (!battery::fitted(mv_)) return {oc::BatteryState::None, 0};
+  return {charging() ? oc::BatteryState::Charging : oc::BatteryState::InUse, battery::percent(mv_)};
 }
 
 } // namespace station

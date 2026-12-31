@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
 
-from .protocol import DisplayMode, StationKind
+from .protocol import Battery, DisplayMode, StationKind
 
 
 class Phase(str, Enum):
@@ -79,6 +79,8 @@ class Station:
     item: bytes | None = None      # tag on the reader right now
     accepted: bytes | None = None  # tag the server accepted (its task runs on this)
     sent_display: tuple[DisplayMode, int] | None = None
+    battery: Battery | None = None  # its last report; None = no battery, or a breadboard station
+    battery_low: bool = False
     data: dict = field(default_factory=dict)  # per-kind runtime state
 
     @property

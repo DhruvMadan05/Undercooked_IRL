@@ -21,7 +21,7 @@ what they are told, the bridge is a dumb relay. Reset = one function call.
 |---|---|
 | `shared/OvercookedComm/` | ESP-NOW protocol: typed messages, per-peer acks/retries. **Wire format source of truth.** |
 | `shared/TagReader/` | `PresenceTracker` (pure logic, native-tested) + `PresenceReader` (RC522, WUPA polling) |
-| `shared/StationCore/` | `Display` (LEDs), `Session` (Hello/Welcome/heartbeat), `Station` (glue), `StationTask` interface, `StandardWiring.h` (pin map), `StandardStation.h` (one-object station), `BatteryLevel.h` (pure charge math, native-tested) + `BatteryMonitor` (charge button, charger status, low warning; only does anything on the board in `hardware/`) |
+| `shared/StationCore/` | `Display` (LEDs), `Session` (Hello/Welcome/heartbeat), `Station` (glue), `StationTask` interface, `StandardWiring.h` (pin map), `StandardStation.h` (one-object station), `BatteryLevel.h` (pure charge math, native-tested) + `BatteryMonitor` (charge button, charger status, low warning; only runs on the board in `hardware/`), `BuzzerTune.h` (pure note stepping, native-tested) + `Buzzer` (another `DisplaySink`; its `begin()` also detects that board, from the pull-down on GPIO18) |
 | `overcooked_cutting_board/` | Station: `PressTask` counts limit-switch presses (GPIO14). Also has the `native` unit-test env |
 | `overcooked_pan/` | Station: `JoystickPatternTask` (analog X/Y GPIO34/35), pure `PatternTracker` (circle / zigzag / hold / shake), native tests, and `PatternOled` (SSD1306 128x64 on I2C SDA GPIO21 / SCL GPIO22: the gesture icon, time bar, BURNT!). The Simon Says rules (random gesture per step, time bonus, burn) are server-side in `kinds.SimonPan` |
 | `deep_fryer_station/` | Station: `FryTask` (HC-SR04 hand height GPIO4/35, SSD1306 OLED I2C GPIO21/22), pure `fryer::ProgressTracker`/`overlaps()` (target overlap + fill/drain scoring), native tests |
@@ -93,6 +93,9 @@ what they are told, the bridge is a dumb relay. Reset = one function call.
   green) or `PlateDirty` (dull brown), from `PlateStation.display`. Colours are in `shared/StationCore/src/Display.cpp`.
   These two modes (9, 10) are new; wire layout unchanged, so `kProtocolVersion` stays 2 and older firmware just draws
   nothing for them. Reflash the plate reader(s) (`-e plate`) to get them.
+- **Batteries**: a station on the station board sends `Battery` (type 10, state + percent) with every heartbeat. The server
+  keeps the last one on `Station.battery`, shows it on the tile and logs one warning at 15%. `kProtocolVersion` stays 2, but a
+  bridge with older firmware drops the type, so reflash `overcooked_server` too.
 - The pot station was removed (station kind 2 and display modes 2-3 are retired but their wire ids are left
   unused, so the other stations keep their ids and need no reflash). Display mode 4 (`Burnt`) lives on for the pan, and
   the pan's `PatternCue` is mode 11 (after the plate clean/dirty modes). Delivered/thrown-away food respawns as RAW after `respawn_s`; loose food on the delivery station is trashed
@@ -105,14 +108,14 @@ what they are told, the bridge is a dumb relay. Reset = one function call.
 ## Build, test, run
 ```sh
 # Python (venv already at overcooked_game/.venv)
-cd overcooked_game && .venv/bin/python -m pytest -q          # 115 tests, ~0.5 s
+cd overcooked_game && .venv/bin/python -m pytest -q          # 127 tests, ~1 s
 .venv/bin/python -m overcooked --sim                          # http://127.0.0.1:8000
 .venv/bin/python -m overcooked --list-ports
 .venv/bin/python -m overcooked --port /dev/cu.usbserial-XXXX  # real bridge
 
 # Firmware. `pio` is NOT on PATH; it lives in ~/.platformio/penv/bin
 PIO=~/.platformio/penv/bin/pio
-cd overcooked_cutting_board && $PIO run && $PIO test -e native   # 11 tests
+cd overcooked_cutting_board && $PIO run && $PIO test -e native   # 16 tests
 cd overcooked_pan           && $PIO run && $PIO test -e native   # 8 tests
 cd deep_fryer_station       && $PIO run && $PIO test -e native   # 8 tests
 cd sink_station             && $PIO run && $PIO test -e native   # 8 tests
@@ -146,7 +149,7 @@ Every firmware project sets `default_envs` so a bare `pio run` works; in `overco
 
 ## Verified vs not verified
 - Verified in this environment: everything compiles for all firmware targets (including the new
-  `deep_fryer_station`); pytest (115 tests) and the cutting board / pan / deep fryer / sink native test suites pass
+  `deep_fryer_station`); pytest (127 tests) and the cutting board / pan / deep fryer / sink native test suites pass
   (native needs `-std=gnu++17`, see Gotchas); a full simulated round (calibrate, cut with resume across boards,
   pan, plate, delivery) runs through the real line protocol and browser UI (screenshotted in
   headless Chrome); the serial transport works over a pty. The deep fryer's server-side behaviour (accept,
