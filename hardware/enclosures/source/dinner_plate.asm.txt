@@ -6,6 +6,8 @@ assembly "Plate" {
   use lights = part("diffuser.part")
   use reader = part("rc522.part")
   use dish = part("plate.part")
+  use stand = part("token_stand.part")
+  use token = part("plate_token.part")
   joint base_on_world = fixed(world, base.seat, same_way: true)
   joint board_on_base = fixed(base.seat, board.seat, same_way: true)
   joint shell_on_base = fixed(base.seat, shell.seat, same_way: true)
@@ -14,5 +16,9 @@ assembly "Plate" {
   joint reader_joint = fixed(reader_place, reader.seat, same_way: true)
   frame dish_place = place(origin: [26 mm, 0 mm, 40 mm], z: [0, 0, 1])
   joint dish_joint = fixed(dish_place, dish.seat, same_way: true)
+  frame stand_place = place(origin: [-54 mm, -34 mm, 40 mm], z: [0, 0, 1])
+  joint stand_joint = fixed(stand_place, stand.seat, same_way: true)
+  frame token_place = place(origin: [-54 mm, -34 mm, 46 mm], z: [0, 0, 1])
+  joint token_joint = fixed(token_place, token.seat, same_way: true)
   check no_collisions()
 }

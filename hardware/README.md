@@ -65,7 +65,7 @@ D1 and C1 have a direction. Match the band on D1 and the minus stripe on C1 to t
 
 Every station is 160 x 120 mm, so it should fit a 180 mm bed. PLA, 0.2 mm layers, 3 walls, 15% infill, no
 supports. Give `chop_pad`, `tap` and `arch` 4 walls and 30% infill, as they take the most force. Seven
-stations and the bridge's phone stand need about 1.3 kg of filament.
+stations and the bridge's phone stand need about 1.35 kg of filament.
 
 | Station | Print |
 |---|---|
@@ -74,7 +74,7 @@ stations and the bridge's phone stand need about 1.3 kg of filament.
 | Frying pan | `stove_shell`, `pan` |
 | Deep fryer | `fryer_shell`, `basket` |
 | Sink | `sink_shell`, `basin`, `tap` |
-| Dinner plate | `plate_shell`, `plate` |
+| Dinner plate | `plate_shell`, `plate`, and `plate_token` and `token_stand` with that plate's number |
 | Delivery | `delivery_shell`, `arch`, `bell` |
 | Bridge | `bridge_shell`, `phone_stand` (holds a phone showing the scoreboard) |
 
@@ -99,6 +99,16 @@ One piece for each food tag in `overcooked_game/level.toml`. All twelve need abo
 - A reader reads one tag at a time. To build a burger, touch each food to the plate in turn: the game remembers what
   is already on it.
 
+### Serving tokens
+
+The plate stays on its station. To serve, carry its token, a small silver cloche, to the delivery station, and to the
+sink when the plate needs washing. The game sees the token's NFC sticker as the plate's tag, so no code changes.
+
+- Stick the plate's NFC sticker inside the ring under the token.
+- The token waits on a stand on the plate station, 87 mm from the reader's middle, so the reader shouldn't pick it up.
+- The files are numbered 1 and 2, as the level has two plates. During calibration, touch plate station 1 and token 1
+  first, because the game pairs them in that order.
+
 ### Which way up
 
 If you turn a part in the slicer: shells, `chop_pad` and `fit_test` print top face down, `arch` and `diffuser` on
@@ -113,7 +123,7 @@ Screws go straight into the plastic.
 | Base to shell | 4 x M3x10 |
 | Circuit board to base | 4 x M3x6 |
 | RC522 and each other module | up to 4 x M3x6 with washers each |
-| Pan, basket, basin, tap, plate, arch, bell, phone stand | M3x8, from inside the shell |
+| Pan, basket, basin, tap, plate, token stand, arch, bell, phone stand | M3x8, from inside the shell |
 | Chop pad | 4 x M3x12 and 4 ballpoint-pen springs |
 
 ### Putting a station together
@@ -122,7 +132,7 @@ Screws go straight into the plastic.
    bridge needs the diffuser but no LEDs.
 2. Screw the top piece on from inside the shell.
 3. Screw the RC522 under the lid, antenna side up, below the ring marked on top. It sits 1 mm under the lid so
-   that it can read sticker tags. Stick tags to the **underside** of food and plates, and keep them off metal, which
+   that it can read sticker tags. Stick tags to the **underside** of food and serving tokens, and keep them off metal, which
    blocks them.
 4. Screw in the station's own module. On the cutting board, slide the limit switch up until it clicks just before
    the pad reaches the bottom of its 3 mm travel, then tighten it.
