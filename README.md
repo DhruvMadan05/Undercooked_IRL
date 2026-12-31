@@ -134,7 +134,7 @@ laptop runs the game and shows the scoreboard.
 | `shared/TagReader/` | RC522 wrapper with tag placed / removed detection |
 | `shared/StationCore/` | Everything a station shares: LEDs, server session, task interface |
 | `overcooked_game/` | The game server: rules, calibration, orders, web scoreboard, simulator |
-| `hardware/` | KiCad circuit board and 3D-printable enclosures for every station and the bridge |
+| `hardware/` | KiCad circuit board and 3D-printable enclosures for every station and the bridge, and printable foods |
 
 All state lives on the laptop, so a reset is one button. The stations only report
 what happened (tag placed / removed, task progress) and draw what they are told.

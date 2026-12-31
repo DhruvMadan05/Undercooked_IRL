@@ -3,7 +3,7 @@
 One circuit board and one printed base fit every station and the bridge. What changes from station to
 station is the printed top and which connectors you solder on.
 
-![All seven enclosures](enclosures/docs/all_stations.png)
+![All seven enclosures and the five foods](enclosures/docs/all_stations.png)
 
 **None of this has been built yet.** The board passes KiCad's electrical and design-rule checks, and the
 printed parts fit together in CAD, but no board has been ordered and no part has been printed. Print the
@@ -14,7 +14,7 @@ knows electronics and 3D printing look the design over before players use it.
 |---|---|
 | `pcb/station_board/` | KiCad 10 project. `fab/` has the gerbers to upload to a board house and the parts list, `docs/` the schematic and pictures |
 | `enclosures/stl/` | Print files, already turned the right way up |
-| `enclosures/step/` | The same parts as solids, to edit in any CAD program |
+| `enclosures/step/` | The same parts as solids, to edit in any CAD program. The tomato, patty, bun and potato have sculpted surfaces, so they are STL only |
 | `enclosures/source/` | The source of the 3D design, one text file per part or station |
 
 ## Check these before you order or print
@@ -78,8 +78,31 @@ stations and the bridge's phone stand need about 1.3 kg of filament.
 | Delivery | `delivery_shell`, `arch`, `bell` |
 | Bridge | `bridge_shell`, `phone_stand` (holds a phone showing the scoreboard) |
 
+### Foods
+
+![Tomato, lettuce, patty, bun and potato](enclosures/docs/foods.png)
+
+One piece for each food tag in `overcooked_game/level.toml`. All twelve need about 210 g of filament.
+
+| Food | Print | Copies |
+|---|---|---|
+| Tomato | `tomato` (red), `tomato_top` (green) | 3 |
+| Lettuce | `lettuce` (green) | 3 |
+| Patty | `patty` (brown) | 2 |
+| Bun | `bun` (tan) | 2 |
+| Potato, half cut into fries | `potato` (light brown) | 2 |
+
+- Stick the NFC sticker inside the ring marked on the underside. It has room for one up to 30 mm across.
+- Glue the tomato's green top in. It is small enough to swallow, so keep the tomatoes away from small children.
+- Every food has the same 37 mm foot, which drops into the middle of the plate, so its tag sits as close to the
+  reader as it can. Keep that if you design more foods.
+- A reader reads one tag at a time. To build a burger, touch each food to the plate in turn: the game remembers what
+  is already on it.
+
+### Which way up
+
 If you turn a part in the slicer: shells, `chop_pad` and `fit_test` print top face down, `arch` and `diffuser` on
-their backs, `tap` on its side, and the rest on their undersides.
+their backs, `tap` on its side, `tomato_top` with its star down, and the rest on their undersides.
 
 ### Screws and springs
 

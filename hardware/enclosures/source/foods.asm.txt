@@ -1,0 +1,21 @@
+partdown 3
+assembly "Foods" {
+  use tomato = part("tomato.part")
+  use lettuce = part("lettuce.part")
+  use patty = part("patty.part")
+  use bun = part("bun.part")
+  use potato = part("potato.part")
+  use top = part("tomato_top.part")
+  frame tomato_spot = place(origin: [-140 mm, 0, 0], z: [0, 0, 1])
+  joint tomato_place = fixed(tomato_spot, tomato.seat, same_way: true)
+  frame lettuce_spot = place(origin: [-70 mm, 0, 0], z: [0, 0, 1])
+  joint lettuce_place = fixed(lettuce_spot, lettuce.seat, same_way: true)
+  frame patty_spot = place(origin: [0 mm, 0, 0], z: [0, 0, 1])
+  joint patty_place = fixed(patty_spot, patty.seat, same_way: true)
+  frame bun_spot = place(origin: [70 mm, 0, 0], z: [0, 0, 1])
+  joint bun_place = fixed(bun_spot, bun.seat, same_way: true)
+  frame potato_spot = place(origin: [140 mm, 0, 0], z: [0, 0, 1])
+  joint potato_place = fixed(potato_spot, potato.seat, same_way: true)
+  joint top_place = fixed(tomato.crown, top.seat, same_way: true)
+  check no_collisions()
+}

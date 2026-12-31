@@ -1,0 +1,35 @@
+partdown 3
+part "Lettuce" {
+  material "PLA"
+  color "#6fae3d"
+  made by print(walls: 3, infill: 15)
+  or made by print(walls: 3, infill: 15), material "PETG"
+
+  param lettuce_d = 52 mm in 46..56 mm "Lettuce"
+  let k = lettuce_d / 52 mm
+
+  // why: 37 mm across, so it drops into the plate's well and its tag reaches the reader. Below 5.3 mm, keep it inside the well
+  sketch foot_plan on xy { foot = circle(d: 37 mm) }
+  foot = extrude(foot_plan, 3 mm)
+  // A layer of leaves flares out to a frilly rim. Its waves grow with height, so nothing overhangs much
+  let layer = formula(r0, z0, r1, z1, waves, deep, is: [plot(v, from: 0, to: 1, count: 6, at: plot(t, from: 0 deg, to: 360 deg, count: 121, at: [(r0 + (r1 - r0) * v + deep * v * v * sin(waves * t)) * cos(t), (r0 + (r1 - r0) * v + deep * v * v * sin(waves * t)) * sin(t), z0 + (z1 - z0) * v]))])
+  leaves_1 = sew(layer(17 mm, 0.5 mm, 24 mm * k, 19 mm, 9, 2 mm))
+  // Leaves this layer's rim standing as a thin leaf
+  cup_1 = cut(sew: layer(17 mm * k, 12 mm, 22 mm * k, 19.01 mm, 9, 2 mm))
+  leaves_2 = sew(layer(15 mm, 9 mm, 18.5 mm * k, 27 mm, 7, 2 mm))
+  // Leaves this layer's rim standing as a thin leaf
+  cup_2 = cut(sew: layer(11.5 mm * k, 20 mm, 16.5 mm * k, 27.01 mm, 7, 2 mm))
+  leaves_3 = sew(layer(9 mm, 17 mm, 12 mm * k, 33 mm, 5, 1.8 mm))
+  // Leaves this layer's rim standing as a thin leaf
+  cup_3 = cut(sew: layer(6 mm * k, 27 mm, 10 mm * k, 33.01 mm, 5, 1.8 mm))
+  heart = sew(layer(4 mm, 24 mm, 5.5 mm * k, 37 mm, 3, 1.4 mm))
+  // Rounds the whole head, so each rim dips where a leaf reaches out
+  sketch dome_section on xz { half = path([0, -1 mm], line([28 mm * k, -1 mm]), line([28 mm * k, 12 mm]), arc([0, 37 mm], radius: 34 mm, way: ccw)) }
+  dome = cut(dome_section, axis: y, outside: true)
+  // Shows where the NFC sticker goes, up to 30 mm across
+  sketch tag_plan on xy(0.4 mm) { ring_mark = circle(d: 32.6 mm) - circle(d: 31 mm) }
+  tag_mark = cut(tag_plan, depth: 1 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

@@ -1,0 +1,28 @@
+partdown 3
+part "Burger bun" {
+  material "PLA"
+  color "#d99a4e"
+  made by print(walls: 3, infill: 15)
+  or made by print(walls: 3, infill: 15), material "PETG"
+
+  param bun_d = 54 mm in 48..58 mm "Bun"
+  param bun_h = 36 mm in 30..42 mm "Height"
+  let r = bun_d / 2
+
+  // why: 37 mm across, so it drops into the plate's well and its tag reaches the reader. Below 5.3 mm, keep it inside the well
+  sketch section on xz {
+    half = path([0, 0], line([18.5 mm, 0]), line([18.5 mm, 1.5 mm]), line([r - 1.5 mm, r - 18.5 mm]), arc([r - 1.5 mm, 13.4 mm], through: [r, 11 mm]), line([r - 3.6 mm, 15.5 mm]), line([r - 1 mm, 18 mm]), arc([r - 9 mm, bun_h - 5 mm], through: [r - 2.2 mm, bun_h - 12 mm]), arc([0, bun_h], radius: 1.3 * r, way: ccw))
+  }
+  bread = revolve(section, axis: y)
+  // Sesame seeds, sunk halfway in so they don't rub off
+  let seeds = [[0, 0], [9 mm, 3 mm], [-7 mm, 7 mm], [-5 mm, -9 mm], [6 mm, -8 mm], [3 mm, 13 mm], [-14 mm, -1 mm], [15 mm, -4 mm], [-12 mm, 13 mm], [13 mm, 12 mm], [-1 mm, -17 mm], [-15 mm, -10 mm], [13 mm, -14 mm], [2 mm, 20 mm]]
+  sesame = sculpt([
+    ball(placed(seeds, on: xy(bun_h + 8 mm)), d: [2.8 mm, 4.6 mm, 2.4 mm], toward: [0, 0, -1], blend: 0.3 mm)
+  ], blend: 0.3 mm, detail: 0.3 mm)
+  // Shows where the NFC sticker goes, up to 30 mm across
+  sketch tag_plan on xy(0.4 mm) { ring_mark = circle(d: 32.6 mm) - circle(d: 31 mm) }
+  tag_mark = cut(tag_plan, depth: 1 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

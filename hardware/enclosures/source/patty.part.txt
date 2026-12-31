@@ -1,0 +1,27 @@
+partdown 3
+part "Burger patty" {
+  material "PLA"
+  color "#7b4527"
+  made by print(walls: 3, infill: 15)
+  or made by print(walls: 3, infill: 15), material "PETG"
+
+  param patty_d = 54 mm in 46..58 mm "Patty"
+  param patty_h = 15 mm in 13..20 mm "Thickness"
+
+  // why: 37 mm across, so it drops into the plate's well and its tag reaches the reader. Below 5.3 mm, keep it inside the well
+  sketch section on xz { half = polygon([[0, 0], [18.5 mm, 0], [18.5 mm, 1.5 mm], [patty_d / 2 - 1 mm, patty_d / 2 - 18 mm], [patty_d / 2, patty_h - 4 mm], [patty_d / 2 - 3 mm, patty_h - 0.6 mm], [patty_d / 2 - 8 mm, patty_h], [0, patty_h]]) }
+  round_patty = revolve(section, axis: y)
+  // A hand-pressed, crumbly edge
+  meat = sculpt([
+    raise(ball([0, 0, patty_h], d: [90 mm, 90 mm, patty_h * 1.1]), by: 1.1 mm, rough: 5 mm, blend: 3 mm)
+  ], blend: 2 mm, detail: 0.35 mm)
+  // Marks from the grill
+  sketch grill_plan on xy(patty_h + 3 mm) { marks = turn(repeat(rect(70 mm, 2.6 mm, corner: 1.2 mm), at: row(from: [0, -18 mm], to: [0, 18 mm], count: 4)), 20 deg) }
+  grill_marks = cut(grill_plan, depth: 4.4 mm)
+  // Shows where the NFC sticker goes, up to 30 mm across
+  sketch tag_plan on xy(0.4 mm) { ring_mark = circle(d: 32.6 mm) - circle(d: 31 mm) }
+  tag_mark = cut(tag_plan, depth: 1 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}
