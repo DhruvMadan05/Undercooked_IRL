@@ -23,6 +23,12 @@ class Session {
 
   bool connected() const { return connected_; }
 
+  // From now on, goes out with every heartbeat.
+  void setBattery(const oc::BatteryMsg &battery) {
+    battery_ = battery;
+    batteryKnown_ = true;
+  }
+
   // Fires when the link comes up or goes down.
   void onChange(std::function<void(bool connected)> handler) { onChange_ = std::move(handler); }
 
@@ -47,6 +53,8 @@ class Session {
   uint8_t serverMac_[6] = {};
   uint32_t lastHeardAt_ = 0;
   uint32_t nextSendAt_ = 0;
+  oc::BatteryMsg battery_ = {};
+  bool batteryKnown_ = false;
   std::function<void(bool)> onChange_;
   std::function<void()> onWelcome_;
 };

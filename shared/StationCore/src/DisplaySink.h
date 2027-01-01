@@ -1,9 +1,8 @@
 #pragma once
 // What a station tells its display(s): the same calls Station already made on
-// Display (the LED strip), pulled out so a station can also drive a second,
-// independent display (e.g. the pan's OLED) off the exact same server
-// messages, with no protocol change - Station just forwards every call to
-// both instead of one.
+// Display (the LED strip), pulled out so a station can also drive others (the
+// buzzer, the pan's OLED) off the exact same server messages, with no protocol
+// change - Station just forwards every call to all of them.
 
 #include <OvercookedComm.h>
 

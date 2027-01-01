@@ -1,0 +1,20 @@
+partdown 3
+part "Dinner plate" {
+  material "PLA"
+  color "#f1eee6"
+  made by print(walls: 3, infill: 15)
+  or made by print(walls: 3, infill: 15), material "PETG"
+
+  param plate_d = 104 mm in 90..104 mm "Plate"
+
+  // why: solid underneath, so it prints flat with no support. The well's floor is 1.2 mm, to keep the tag close to the reader
+  sketch section on xz {
+    half = path([0, 0], line([plate_d / 2 - 4 mm, 0]), line([plate_d / 2, 5 mm]), line([plate_d / 2, 9 mm]), line([plate_d / 2 - 2 mm, 10 mm]), line([plate_d / 2 - 15 mm, 6.5 mm]), line([23 mm, 6.5 mm]), line([21 mm, 1.2 mm]), line([0, 1.2 mm]))
+  }
+  dish = revolve(section, axis: y)
+  frame xy_foot = place(origin: [0, 0, 0], z: [0, 0, -1])
+  plate_screws = hole(xy_foot, at: [[-28 mm, 0], [28 mm, 0]], d: 2.6 mm, depth: 5 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

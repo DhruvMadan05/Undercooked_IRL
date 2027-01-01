@@ -1,0 +1,14 @@
+partdown 3
+part "RC522 reader" {
+  // rough: a stand-in with the usual outer sizes of this module. Copies differ, so print the fit test first
+  bought
+  mass 9 g
+  color "#3565a8"
+  sketch board_plan on xy { board = rect(40 mm, 60 mm) }
+  board = extrude(board_plan, 1.6 mm, down: true)
+  sketch pin_plan on xy(-1.6 mm) { plug = rect(20.4 mm, 2.6 mm, center: [0, -27 mm]) }
+  plug = extrude(pin_plan, 17 mm, down: true)
+  sketch chip_plan on xy(-1.6 mm) { chip = rect(28 mm, 16 mm, center: [0, -15 mm]) }
+  chip = extrude(chip_plan, 3 mm, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

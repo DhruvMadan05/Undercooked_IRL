@@ -1,0 +1,22 @@
+partdown 3
+part "Carry handle" {
+  material "PLA"
+  color "#f1eee6"
+  made by print(walls: 4, infill: 30)
+  or made by print(walls: 4, infill: 30), material "PETG"
+
+  param thick = 9 mm in 8..10 mm "Thickness"
+
+  // Wraps round the plate, so that its screws stand far apart
+  sketch plan on xy {
+    block = rect(68 mm, 108 mm, center: [84 mm, 0], corner: [4 mm, 16 mm, 16 mm, 4 mm])
+    plate_room = circle(d: 107 mm, center: [26 mm, 0])
+    outline = block - plate_room
+  }
+  handle = extrude(plan, thick)
+  soft_edge = chamfer(edges(handle.top, handle.sides), 1.5 mm)
+  handle_screws = hole(handle.bottom, at: [[72 mm, 33 mm], [58 mm, 50 mm], [72 mm, -33 mm], [58 mm, -50 mm]], d: 2.6 mm, depth: 7.6 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(handle.top, at: [0, 0])
+}

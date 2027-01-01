@@ -27,6 +27,7 @@ class MsgType(IntEnum):
     ACCEPT = 7
     REJECT = 8
     SET_DISPLAY = 9
+    BATTERY = 10
 
 
 class StationKind(IntEnum):
@@ -57,6 +58,12 @@ class DisplayMode(IntEnum):
     PLATE_CLEAN = 9
     PLATE_DIRTY = 10
     PATTERN_CUE = 11  # level = pattern id to do now; +4 blinks it (time running out)
+
+
+class BatteryState(IntEnum):
+    NONE = 0  # no battery plugged in, running on USB
+    IN_USE = 1
+    CHARGING = 2
 
 
 # Names used in level.toml and the UI.
@@ -240,16 +247,32 @@ class SetDisplay:
         return cls(DisplayMode(mode), level)
 
 
+@dataclass(frozen=True)
+class Battery:
+    TYPE = MsgType.BATTERY
+    RELIABLE = False
+    state: BatteryState
+    percent: int = 0
+
+    def pack(self) -> bytes:
+        return struct.pack("<BB", self.state, self.percent)
+
+    @classmethod
+    def unpack(cls, data: bytes) -> "Battery":
+        state, percent = struct.unpack("<BB", data)
+        return cls(BatteryState(state), percent)
+
+
 Message = (
     Hello | Heartbeat | TagPlaced | TagRemoved | TaskProgress | TaskDone
-    | Welcome | Accept | Reject | SetDisplay
+    | Welcome | Accept | Reject | SetDisplay | Battery
 )
 
 _BY_TYPE = {
     cls.TYPE: cls
     for cls in (
         Hello, Heartbeat, TagPlaced, TagRemoved, TaskProgress, TaskDone,
-        Welcome, Accept, Reject, SetDisplay,
+        Welcome, Accept, Reject, SetDisplay, Battery,
     )
 }
 
@@ -266,6 +289,7 @@ SIZES = {
     "AcceptMsg": 17,
     "RejectMsg": 11,
     "SetDisplayMsg": 2,
+    "BatteryMsg": 2,
 }
 
 

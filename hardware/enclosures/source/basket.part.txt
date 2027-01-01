@@ -1,0 +1,29 @@
+partdown 3
+part "Fryer basket" {
+  material "PLA"
+  color "#b9bec4"
+  made by print(walls: 3, infill: 20)
+  or made by print(walls: 3, infill: 20), material "PETG"
+
+  param side = 66 mm in 56..70 mm "Basket"
+  param wall_h = 24 mm in 16..34 mm "Wall height"
+
+  // Lies flat on the fryer, so that both screws bite into solid plastic
+  sketch handle_plan on xy { grip = slot(from: [-28 mm, 0], to: [-96 mm, 0], width: 14 mm, end_width: 18 mm) }
+  handle = extrude(handle_plan, 9 mm)
+  soft_handle = chamfer(edges(handle.end, handle.sides), 2 mm)
+  sketch box_plan on xy { outline = rect(side, side, corner: 8 mm) }
+  box = extrude(box_plan, wall_h)
+  // why: only 1.2 mm of floor keeps the tag close to the reader
+  sketch room_plan on xy(wall_h) { room = rect(side - 4.8 mm, side - 4.8 mm, corner: 5.6 mm) }
+  room = cut(room_plan, depth: wall_h - 1.2 mm)
+  // Diamonds stand on their points, so the mesh prints without support
+  sketch mesh_x_plan on xz { cells = repeat(rect(6.4 mm, 6.4 mm, turn: 45 deg), at: grid(center: [0, wall_h / 2 + 3 mm], count: [5, 1], step: [11 mm, 11 mm])) }
+  mesh_x = cut(mesh_x_plan)
+  sketch mesh_y_plan on yz { cells = repeat(rect(6.4 mm, 6.4 mm, turn: 45 deg), at: grid(center: [0, wall_h / 2 + 3 mm], count: [5, 1], step: [11 mm, 11 mm])) }
+  mesh_y = cut(mesh_y_plan)
+  handle_screws = hole(handle.start, at: [[-54 mm, 0], [-80 mm, 0]], d: 2.6 mm, depth: 7 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

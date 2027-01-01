@@ -1,0 +1,21 @@
+partdown 3
+part "Tomato top" {
+  material "PLA"
+  color "#4b8a3a"
+  made by print(walls: 3, infill: 15)
+  or made by print(walls: 3, infill: 15), material "PETG"
+
+  // One flat star with its stem on top and its peg below: it prints upside down on the stem's side of the star
+  sketch star_plan on xy {
+    core = circle(d: 11 mm)
+    leaf = polygon([[0, -3.6 mm], [7 mm, -3 mm], [14.5 mm, 0], [7 mm, 3 mm], [0, 3.6 mm]], corner: [0, 2 mm, 0.8 mm, 2 mm, 0])
+    outline = core + spin(leaf, count: 5)
+  }
+  star = extrude(star_plan, 2.4 mm)
+  sketch peg_plan on star.bottom { peg = circle(d: 6 mm) }
+  peg = extrude(peg_plan, 7 mm)
+  soft_star = chamfer(edges(star.top, star.sides), 0.5 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(star.top, at: [0, 0])
+}

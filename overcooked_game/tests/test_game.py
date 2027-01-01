@@ -647,3 +647,35 @@ def test_a_plate_can_be_reused_after_washing(h):
     make_sandwich_plate(h)
     h.place(DEL, PLATE)
     assert h.game.delivered == 2
+
+
+# ---- batteries -------------------------------------------------------------------
+
+def battery(h, mac):
+    return next(s["battery"] for s in h.game.snapshot()["stations"] if s["mac"] == mac)
+
+
+def test_battery_level_is_shown_and_forgotten(h):
+    h.connect_all()
+    assert battery(h, PAN) is None  # a breadboard station never reports one
+    h.station_says(PAN, p.Battery(p.BatteryState.IN_USE, 63))
+    assert battery(h, PAN) == {"percent": 63, "charging": False, "low": False}
+    h.station_says(PAN, p.Battery(p.BatteryState.CHARGING, 64))
+    assert battery(h, PAN)["charging"]
+    h.station_says(PAN, p.Battery(p.BatteryState.NONE))  # battery unplugged, running on USB
+    assert battery(h, PAN) is None
+
+
+def test_low_battery_warns_once_until_recharged(h):
+    h.connect_all()
+
+    def warnings():
+        return [e for e in h.game.snapshot()["log"] if "battery low" in e["text"]]
+
+    for percent in (16, 15, 17, 14):  # the reading wobbles as the station works
+        h.station_says(PAN, p.Battery(p.BatteryState.IN_USE, percent))
+    assert len(warnings()) == 1 and battery(h, PAN)["low"]
+    h.station_says(PAN, p.Battery(p.BatteryState.CHARGING, 14))
+    assert not battery(h, PAN)["low"]
+    h.station_says(PAN, p.Battery(p.BatteryState.IN_USE, 12))
+    assert len(warnings()) == 2

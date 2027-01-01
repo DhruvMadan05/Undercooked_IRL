@@ -1,0 +1,32 @@
+partdown 3
+part "Tomato" {
+  material "PLA"
+  color "#d63a2f"
+  made by print(walls: 3, infill: 15)
+  or made by print(walls: 3, infill: 15), material "PETG"
+
+  param tomato_d = 50 mm in 44..54 mm "Tomato"
+  let k = tomato_d / 50 mm
+
+  // why: 37 mm across, so it drops into the plate's well and its tag reaches the reader. Below 5.3 mm, keep it inside the well
+  sketch foot_section on xz { foot = polygon([[0, 0], [18.5 mm, 0], [18.5 mm, 1 mm], [tomato_d / 2 - 3.5 mm, 9 mm], [tomato_d / 2 - 6 mm, 18 mm], [0, 18 mm]]) }
+  foot = revolve(foot_section, axis: y)
+  // Five soft lobes with a dimple, like a beefsteak tomato
+  body = sculpt([
+    ball([9.5 mm * k, 0, 18 mm], d: [31 mm * k, 32 mm * k, 33 mm], spin: 5),
+    ball([0, 0, 17 mm], d: [38 mm * k, 38 mm * k, 33 mm]),
+    cut(ball([0, 0, 40 mm], d: [22 mm, 22 mm, 18 mm]), blend: 5 mm)
+  ], blend: 3 mm, detail: 0.35 mm)
+  sketch sole_plan on xy { all = rect(90 mm, 90 mm) }
+  sole = cut(sole_plan, depth: 10 mm)
+  // The green top's peg glues in here
+  sketch socket_plan on xy(45 mm) { socket = circle(d: 6.4 mm) }
+  socket = cut(socket_plan, depth: 23 mm)
+  // Shows where the NFC sticker goes, up to 30 mm across
+  sketch tag_plan on xy(0.4 mm) { ring_mark = circle(d: 32.6 mm) - circle(d: 31 mm) }
+  tag_mark = cut(tag_plan, depth: 1 mm)
+  frame crown = place(origin: [0, 0, 34.1 mm], z: [0, 0, 1])
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

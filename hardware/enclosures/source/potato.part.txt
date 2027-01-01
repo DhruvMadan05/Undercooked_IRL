@@ -1,0 +1,29 @@
+partdown 3
+part "Potato" {
+  material "PLA"
+  color "#c9a368"
+  made by print(walls: 3, infill: 15)
+  or made by print(walls: 3, infill: 15), material "PETG"
+
+  param potato_l = 58 mm in 50..60 mm "Length"
+  let k = potato_l / 58 mm
+
+  // why: 37 mm across, so it drops into the plate's well and its tag reaches the reader. Below 5.3 mm, keep it inside the well
+  sketch foot_low on xy { foot = circle(d: 37 mm) }
+  sketch foot_high on xy(12 mm) { foot = ellipse(52 mm * k, 39 mm) }
+  foot = loft([foot_low, foot_high])
+  // Lumpy, with eyes. The right half is already cut into fries
+  body = sculpt([
+    limb([[-12 mm * k, 1 mm, 18 mm], [2 mm, -1 mm, 18.8 mm], [12 mm * k, 0, 18.4 mm]], d: [[33 mm * k, 37 mm, 30 mm], [36 mm, 41 mm, 33 mm], [33 mm * k, 37 mm, 31 mm]]),
+    raise(ball([-22 mm, 0, 22 mm], d: [70 mm, 60 mm, 40 mm]), by: 0.7 mm, rough: 11 mm),
+    cut(ball([[-16 mm, -11 mm, 60 mm], [-9 mm, 7 mm, 60 mm], [-21 mm, 4 mm, 60 mm], [-4 mm, -6 mm, 60 mm]], d: [4.4 mm, 3 mm, 2.4 mm], toward: [0, 0, -1]), blend: 1 mm)
+  ], blend: 2 mm, detail: 0.35 mm)
+  sketch cuts_plan on xy(60 mm) { cuts = repeat(rect(50 mm, 2.4 mm, center: [23 mm, 0]), at: row(from: [0, -13.5 mm], to: [0, 13.5 mm], count: 4)) }
+  fry_cuts = cut(cuts_plan, depth: 50 mm)
+  // Shows where the NFC sticker goes, up to 30 mm across
+  sketch tag_plan on xy(0.4 mm) { ring_mark = circle(d: 32.6 mm) - circle(d: 31 mm) }
+  tag_mark = cut(tag_plan, depth: 1 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

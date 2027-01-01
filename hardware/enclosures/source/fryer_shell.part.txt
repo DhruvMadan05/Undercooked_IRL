@@ -1,0 +1,57 @@
+partdown 3
+part "Deep fryer shell" {
+  material "PLA"
+  color "#e0b13c"
+  made by print(walls: 3, infill: 15)
+  or made by print(walls: 3, infill: 15), material "PETG"
+
+  // The shell that every station shares, with the reader where this one needs it
+  use shared = part("battery_chassis.part", reader_x: 38 mm, reader_y: 18 mm)
+  body = import(shared)
+
+  // HC-SR04 distance sensor, 45.5 x 20.5: its corners rest on these posts
+  sketch sonar_seat_plan on xy(37 mm) { posts = repeat(circle(d: 8 mm), at: [[-60.35 mm, -49.85 mm], [-60.35 mm, -26.15 mm], [-11.65 mm, -49.85 mm], [-11.65 mm, -26.15 mm]]) }
+  sonar_seats = extrude(sonar_seat_plan, 9 mm, down: true)
+  // The posts go on past the module's edge, to hold it in place
+  sketch sonar_guide_plan on xy(37 mm) {
+    posts = repeat(circle(d: 8 mm), at: [[-60.35 mm, -49.85 mm], [-60.35 mm, -26.15 mm], [-11.65 mm, -49.85 mm], [-11.65 mm, -26.15 mm]])
+    module = rect(46.0 mm, 21.0 mm, center: [-36 mm, -38 mm])
+    outline = posts - module
+  }
+  sonar_guides = extrude(sonar_guide_plan, 10.5 mm, down: true)
+  // An M3 screw cuts its own thread here, with a washer that overlaps the module
+  sketch sonar_screw_plan on xy(38.4 mm) { holes = repeat(circle(d: 2.6 mm), at: [[-60.35 mm, -49.85 mm], [-60.35 mm, -26.15 mm], [-11.65 mm, -49.85 mm], [-11.65 mm, -26.15 mm]]) }
+  sonar_screws = cut(sonar_screw_plan, depth: 11.9 mm)
+
+  // The two round transducers stand level with the lid
+  sketch sonar_plan on xy(40 mm) { eyes = repeat(circle(d: 16.8 mm), at: [[-49 mm, -38 mm], [-23 mm, -38 mm]]) }
+  sonar_eyes = cut(sonar_plan, depth: 3 mm)
+
+  // 0.91 inch OLED, 38 x 12: its glass rests on the lid, and these posts hold it in place
+  sketch screen_guide_plan on xy(37 mm) {
+    posts = repeat(circle(d: 8 mm), at: [[34.00 mm, -27.60 mm], [54.00 mm, -27.60 mm], [34.00 mm, -44.40 mm], [54.00 mm, -44.40 mm]])
+    module = rect(38.5 mm, 12.5 mm, center: [42 mm, -36 mm])
+    outline = posts - module
+  }
+  screen_guides = extrude(screen_guide_plan, 3.0 mm, down: true)
+  // An M3 screw cuts its own thread here, with a washer that overlaps the module
+  sketch screen_screw_plan on xy(38.4 mm) { holes = repeat(circle(d: 2.6 mm), at: [[34.00 mm, -27.60 mm], [54.00 mm, -27.60 mm], [34.00 mm, -44.40 mm], [54.00 mm, -44.40 mm]]) }
+  screen_screws = cut(screen_screw_plan, depth: 4.4 mm)
+
+  // Shows the lit part of the screen
+  sketch screen_plan on xy(40 mm) { window = rect(26 mm, 8 mm, center: [44 mm, -36 mm], corner: 1.5 mm) }
+  screen_window = cut(screen_plan, depth: 3 mm)
+
+  // The part on top is screwed on from inside
+  sketch basket_screws_plan on xy(40 mm) { holes = repeat(circle(d: 3.4 mm), at: [[-16 mm, 20 mm], [-56 mm, 20 mm]]) }
+  basket_screws = cut(basket_screws_plan, depth: 3 mm)
+
+  // Engraved, so that the lid still prints flat on the bed
+  sketch marks_plan on xy(40 mm) {
+    m0 = text("HOVER YOUR HAND", height: 4 mm, font: bold, at: [-36 mm, -22 mm], align: center)
+  }
+  marks = cut(marks_plan, depth: 0.6 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, 0, 40 mm], z: [0, 0, 1])
+}

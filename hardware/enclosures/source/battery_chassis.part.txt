@@ -1,0 +1,31 @@
+partdown 3
+part "Shell with battery openings" {
+  material "PLA"
+  color "#d8d4c8"
+  made by print(walls: 3, infill: 15)
+  or made by print(walls: 3, infill: 15), material "PETG"
+
+  param reader_x = 38 mm in 26..48 mm "Reader, left to right"
+  param reader_y = 18 mm in -10..18 mm "Reader, front to back"
+  use shared = part("chassis.part", reader_x: reader_x, reader_y: reader_y)
+  body = import(shared)
+
+  // The rocker snaps in, and the push button is held by its nut
+  sketch switch_plan on xz(-57 mm) {
+    rocker = rect(13.1 mm, 19.7 mm, center: [48 mm, 21 mm])
+    button = circle(d: 7.4 mm, center: [27 mm, 21 mm])
+  }
+  switch_openings = cut(switch_plan, depth: 4 mm)
+  sketch word_plan on body.back {
+    power_word = text("POWER", height: 3.6 mm, font: bold, at: [-48.3 mm, 32.6 mm], align: center)
+    battery_word = text("BATTERY", height: 3.6 mm, font: bold, at: [-27.3 mm, 32.6 mm], align: center)
+  }
+  words = cut(word_plan, depth: 0.6 mm)
+
+  // Lets the buzzer's sound out, level with its top
+  sketch sound_plan on yz(-76 mm) { slots = repeat(rect(2 mm, 14 mm), at: row(from: [-10.2 mm, 19 mm], to: [5.8 mm, 19 mm], count: 5)) }
+  sound_slots = cut(sound_plan, depth: 5 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, 0, 40 mm], z: [0, 0, 1])
+}

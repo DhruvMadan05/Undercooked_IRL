@@ -1,0 +1,17 @@
+partdown 3
+part "Light bar" {
+  material "PLA"
+  color "#f7f5ee"
+  made by print(walls: 2, infill: 100)
+  or made by print(walls: 2, infill: 100), material "PETG"
+
+  // Sits against the inside of the front wall, with the light strip stuck to its back
+  sketch flange_plan on xz(57.4 mm) { outline = rect(91 mm, 13 mm, center: [0, 14 mm], corner: 1 mm) }
+  flange = extrude(flange_plan, 1.2 mm, down: true)
+  // Fill the five windows, and spread the light of each pixel
+  sketch lens_plan on xz(57.4 mm) { lenses = repeat(rect(14.2 mm, 7.6 mm), at: row(from: [-33.3 mm, 14 mm], to: [33.3 mm, 14 mm], count: 5)) }
+  lens = extrude(lens_plan, 2.6 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(flange.back, at: [0, 0])
+}

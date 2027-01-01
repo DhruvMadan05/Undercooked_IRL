@@ -1,0 +1,28 @@
+partdown 3
+part "Frying pan" {
+  material "PLA"
+  color "#5b6068"
+  made by print(walls: 3, infill: 20)
+  or made by print(walls: 3, infill: 20), material "PETG"
+
+  param pan_d = 74 mm in 60..76 mm "Pan"
+  param rim_h = 13 mm in 8..20 mm "Rim height"
+
+  // Lies flat on the stove, so that both screws bite into solid plastic
+  sketch handle_plan on xy { grip = slot(from: [-22 mm, 0], to: [-96 mm, 0], width: 14 mm, end_width: 18 mm) }
+  handle = extrude(handle_plan, 9 mm)
+  soft_handle = chamfer(edges(handle.end, handle.sides), 2 mm)
+  // The pan flares out a little, as steel ones do
+  sketch rim_section on xz { wall = polygon([[0, 0], [pan_d / 2 - 4 mm, 0], [pan_d / 2, rim_h], [0, rim_h]]) }
+  rim = revolve(rim_section, axis: y)
+  // why: only 1.2 mm of floor keeps the tag close to the reader
+  sketch bowl_section on xz { bowl = polygon([[0, 1.2 mm], [pan_d / 2 - 7 mm, 1.2 mm], [pan_d / 2 - 2.4 mm, rim_h + 1 mm], [0, rim_h + 1 mm]]) }
+  bowl = cut(bowl_section, axis: y)
+  // For a hook, as on a real pan
+  sketch hang_plan on xy(9 mm) { hang = slot(from: [-96 mm, 0], to: [-88 mm, 0], width: 7 mm) }
+  hang = cut(hang_plan, depth: 9 mm)
+  handle_screws = hole(handle.start, at: [[-54 mm, 0], [-80 mm, 0]], d: 2.6 mm, depth: 7 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+}

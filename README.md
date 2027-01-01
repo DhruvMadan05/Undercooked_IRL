@@ -103,7 +103,7 @@ About **$130** for a full 8-station kitchen. This is an estimate; swap in your r
 ## What's next
 
 1. **More levels:** new kitchens, bigger orders, and tougher recipes, so teams have to coordinate harder each round.
-2. **Better physical stations:** 3D-printed housings for the cutting board, pan, and sink instead of loose breadboards, still on a budget.
+2. **Better physical stations:** build the battery-powered circuit board and 3D-printed housings designed in [`hardware/`](hardware/README.md), instead of loose breadboards, still on a budget.
 3. **More station types:** give the sink a real recipe, add new appliances, and show plate contents on their LEDs.
 4. **Bigger teams:** more players, more stations, and a full table-sized kitchen for team events.
 
@@ -134,6 +134,7 @@ laptop runs the game and shows the scoreboard.
 | `shared/TagReader/` | RC522 wrapper with tag placed / removed detection |
 | `shared/StationCore/` | Everything a station shares: LEDs, server session, task interface |
 | `overcooked_game/` | The game server: rules, calibration, orders, web scoreboard, simulator |
+| `hardware/` | KiCad circuit board and 3D-printable enclosures for every station and the bridge, and printable foods |
 
 All state lives on the laptop, so a reset is one button. The stations only report
 what happened (tag placed / removed, task progress) and draw what they are told.
@@ -166,6 +167,11 @@ X→GPIO34, Y→GPIO35, powered from 3V3 (`overcooked_pan/src/main.cpp`), deep f
 ECHO→GPIO35 through a 5V→3.3V divider) and SSD1306 OLED (SDA→GPIO21, SCL→GPIO22)
 (`deep_fryer_station/src/main.cpp`; these pins are my first guess, change them to match your build), sink
 joystick X→GPIO34, Y→GPIO35, powered from 3V3 (`sink_station/src/main.cpp`).
+The circuit board in [`hardware/`](hardware/README.md) adds a buzzer (GPIO18) and a battery, with its charge shown on the
+scoreboard, and on the LEDs at the press of a button (GPIO36, 19 and 23). A breadboard station works as before.
+
+Battery levels reach the scoreboard only through a bridge with the current `overcooked_server` firmware, so reflash it
+together with the stations.
 
 ### Calibration (start of every game, or "Load last calibration")
 
@@ -226,7 +232,7 @@ Server (`overcooked_game/overcooked/`):
 
 ```sh
 cd overcooked_game && .venv/bin/pytest                  # protocol, calibration, gameplay, simulator, web
-cd overcooked_cutting_board && pio test -e native       # tag presence logic
+cd overcooked_cutting_board && pio test -e native       # tag presence logic, battery level, buzzer tunes
 cd overcooked_pan && pio test -e native                 # joystick pattern logic
 cd deep_fryer_station && pio test -e native              # hand/target overlap + progress scoring
 cd sink_station && pio test -e native                    # scrubbing logic

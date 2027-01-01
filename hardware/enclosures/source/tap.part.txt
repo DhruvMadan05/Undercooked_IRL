@@ -1,0 +1,21 @@
+partdown 3
+part "Sink tap" {
+  material "PLA"
+  color "#b9bec4"
+  made by print(walls: 4, infill: 30)
+  or made by print(walls: 4, infill: 30), material "PETG"
+
+  // One flat outline: it prints lying down, so its layers run along the neck and it's hard to snap
+  sketch side_view on yz {
+    foot = rect(34 mm, 10 mm, center: [0, 5 mm], corner: 2 mm)
+    neck = stroke([4 mm, 5 mm], line([4 mm, 44 mm]), arc([-20 mm, 44 mm], center: [-8 mm, 44 mm], way: ccw), line([-20 mm, 34 mm]), width: 9 mm)
+    outline = foot + neck
+  }
+  neck = extrude(side_view, 12 mm, both: true)
+  soft_sides = chamfer(edges(neck.start + neck.end, neck.sides), 1.2 mm)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, -1])
+  tap_screws = hole(foot, at: [[0, -11 mm], [0, 12 mm]], d: 2.6 mm, depth: 7 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(neck.end, at: [0, 0])
+}

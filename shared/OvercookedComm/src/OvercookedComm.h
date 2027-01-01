@@ -6,6 +6,7 @@
 //   station --Hello-->        bridge   station boots, declares its kind (until Welcome)
 //   bridge  --Welcome-->      station  the station learns the bridge's MAC
 //   station --Heartbeat-->    bridge   every second, so the server knows it is alive
+//   station --Battery-->      bridge   with every heartbeat, from a station on the station board
 //   station --TagPlaced-->    bridge   a tag arrived on the reader
 //   bridge  --Accept-->       station  start (or resume) this task on that tag
 //   bridge  --Reject-->       station  the tag does not belong here
@@ -35,7 +36,7 @@
 //   the intended receiver answers), and it drops resends of a message it
 //   already handled, so a lost ack never makes a handler run twice.
 //   Unreliable: transmitted immediately, never acked or resent. Use it for
-//   state that is refreshed anyway (progress, display, heartbeat).
+//   state that is refreshed anyway (progress, display, heartbeat, battery).
 //
 // To add a new message:
 //   1. add a value to MsgType, before Count (append only: values are wire IDs)
@@ -108,6 +109,13 @@ enum class DisplayMode : uint8_t {
   PatternCue = 11, // level = the oc::Pattern to do now; +4 (i.e. 4-7) blinks it: time is running out
 };
 
+// What a station's battery is doing.
+enum class BatteryState : uint8_t {
+  None = 0, // no battery plugged in, running on USB
+  InUse = 1,
+  Charging = 2,
+};
+
 // ---- Messages --------------------------------------------------------------
 
 enum class MsgType : uint8_t {
@@ -121,6 +129,7 @@ enum class MsgType : uint8_t {
   Accept = 7,       // bridge -> station
   Reject = 8,       // bridge -> station
   SetDisplay = 9,   // bridge -> station
+  Battery = 10,     // station -> bridge
   Count             // keep last
 };
 
@@ -172,6 +181,11 @@ struct OC_PACKED SetDisplayMsg {
   uint8_t level;
 };
 
+struct OC_PACKED BatteryMsg {
+  BatteryState state;
+  uint8_t percent; // rough; 0 with no battery
+};
+
 static_assert(sizeof(TagId) == 11, "wire layout changed: update protocol.py");
 static_assert(sizeof(HelloMsg) == 2, "wire layout changed: update protocol.py");
 static_assert(sizeof(HeartbeatMsg) == 1, "wire layout changed: update protocol.py");
@@ -183,6 +197,7 @@ static_assert(sizeof(WelcomeMsg) == 1, "wire layout changed: update protocol.py"
 static_assert(sizeof(AcceptMsg) == 17, "wire layout changed: update protocol.py");
 static_assert(sizeof(RejectMsg) == 11, "wire layout changed: update protocol.py");
 static_assert(sizeof(SetDisplayMsg) == 2, "wire layout changed: update protocol.py");
+static_assert(sizeof(BatteryMsg) == 2, "wire layout changed: update protocol.py");
 
 template <MsgType M> struct Payload;
 template <> struct Payload<MsgType::Hello>        { using type = HelloMsg;        static constexpr bool reliable = true; };
@@ -195,6 +210,7 @@ template <> struct Payload<MsgType::Welcome>      { using type = WelcomeMsg;    
 template <> struct Payload<MsgType::Accept>       { using type = AcceptMsg;       static constexpr bool reliable = true; };
 template <> struct Payload<MsgType::Reject>       { using type = RejectMsg;       static constexpr bool reliable = true; };
 template <> struct Payload<MsgType::SetDisplay>   { using type = SetDisplayMsg;   static constexpr bool reliable = false; };
+template <> struct Payload<MsgType::Battery>      { using type = BatteryMsg;      static constexpr bool reliable = false; };
 
 template <MsgType M> using PayloadOf = typename Payload<M>::type;
 

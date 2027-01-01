@@ -16,7 +16,10 @@
 #include <OvercookedComm.h>
 #include <PresenceReader.h>
 
-#include "Display.h"
+#include <initializer_list>
+#include <vector>
+
+#include "DisplaySink.h"
 #include "Session.h"
 #include "StationTask.h"
 
@@ -25,15 +28,22 @@ namespace station {
 class Station {
  public:
   // task may be null for a station with no input task (plate, delivery).
-  // extraDisplay may be a second, independent display (e.g. the pan's OLED):
-  // every call display_ gets is also made on it, off the same server messages.
-  Station(oc::StationKind kind, tagreader::PresenceReader &reader, Display &display,
-          StationTask *task = nullptr, DisplaySink *extraDisplay = nullptr)
-      : reader_(reader), display_(display), extraDisplay_(extraDisplay), task_(task), session_(kind) {}
+  // Every display (the LEDs, the buzzer, the pan's OLED) gets the same calls,
+  // off the same server messages. Null ones are skipped.
+  Station(oc::StationKind kind, tagreader::PresenceReader &reader,
+          std::initializer_list<DisplaySink *> displays, StationTask *task = nullptr)
+      : reader_(reader), task_(task), session_(kind) {
+    for (DisplaySink *display : displays) {
+      if (display) displays_.push_back(display);
+    }
+  }
 
   // Call after oc::begin().
   void begin();
   void update(uint32_t now);
+
+  // Reported to the server from now on.
+  void setBattery(const oc::BatteryMsg &battery) { session_.setBattery(battery); }
 
  private:
   enum class State : uint8_t {
@@ -53,15 +63,14 @@ class Station {
   void reportProgress(uint32_t now);
   oc::TagId tagOf(const tagreader::Uid &uid) const;
 
-  // Forwarded to display_ and, if present, extraDisplay_ - see DisplaySink.h.
+  // Forwarded to every display, see DisplaySink.h.
   void setDisplayMode(oc::DisplayMode mode, uint8_t level);
   void flashDisplay(oc::DisplayMode mode);
   void setDisplayProgress(uint16_t value, uint16_t goal);
   void clearDisplayProgress();
 
   tagreader::PresenceReader &reader_;
-  Display &display_;
-  DisplaySink *extraDisplay_;
+  std::vector<DisplaySink *> displays_;
   StationTask *task_;
   Session session_;
 

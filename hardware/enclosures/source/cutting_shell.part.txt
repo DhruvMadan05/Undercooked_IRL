@@ -1,0 +1,45 @@
+partdown 3
+part "Cutting board shell" {
+  material "PLA"
+  color "#c9d8c5"
+  made by print(walls: 3, infill: 15)
+  or made by print(walls: 3, infill: 15), material "PETG"
+
+  // The shell that every station shares, with the reader where this one needs it
+  use shared = part("battery_chassis.part", reader_x: 48 mm, reader_y: 0 mm)
+  body = import(shared)
+
+  // Engraved, so that the lid still prints flat on the bed
+  sketch marks_plan on xy(40 mm) {
+    m0 = circle(d: 40 mm, center: [48 mm, 0 mm]) - circle(d: 37 mm, center: [48 mm, 0 mm])
+    m1 = text("FOOD", height: 6 mm, font: bold, at: [48 mm, -3 mm], align: center)
+  }
+  marks = cut(marks_plan, depth: 0.6 mm)
+
+  // M3 screws hold the pad down here, and a pen spring round each lifts it
+  sketch pad_screws_plan on xy(40 mm) { holes = repeat(circle(d: 3.8 mm), at: [[-62 mm, -43 mm], [10 mm, -43 mm], [-62 mm, 41 mm], [10 mm, 41 mm]]) }
+  pad_screws = cut(pad_screws_plan, depth: 3 mm)
+
+  // The pad's pin reaches the limit switch through this
+  sketch push_hole_plan on xy(40 mm) { holes = repeat(circle(d: 9 mm), at: [[-26 mm, -40 mm]]) }
+  push_hole = cut(push_hole_plan, depth: 3 mm)
+
+  // Carries the limit switch, right under the pin
+  sketch switch_plan on xy(37 mm) { wall = rect(36 mm, 4 mm, center: [-26 mm, -33.7 mm]) }
+  switch_wall = extrude(switch_plan, 23 mm, down: true)
+  // Stiffens it against the push of the pad
+  sketch brace_plan on xy(37 mm) { braces = repeat(rect(3 mm, 7 mm), at: [[-42.5 mm, -29 mm], [-9.5 mm, -29 mm]]) }
+  switch_braces = extrude(brace_plan, 20 mm, down: true)
+  // why: these carry a hard chop from the pad's right-hand stops straight down to the base. The corner posts do it on the left
+  sketch column_plan on xy(4 mm) { columns = repeat(circle(d: 7 mm), at: [[14.5 mm, -50 mm], [14.5 mm, 48 mm]]) }
+  chop_columns = extrude(column_plan, 34 mm)
+  // why: tall slots let the switch move up until it clicks. 9.5 mm apart fits the small KW12, 22.2 mm the larger V-15
+  sketch slot_plan on switch_wall.front {
+    small = repeat(slot(from: [0, 19 mm], to: [0, 29 mm], width: 2.6 mm), at: [[-30.75 mm, 0], [-21.25 mm, 0]])
+    large = repeat(slot(from: [0, 19 mm], to: [0, 29 mm], width: 3.3 mm), at: [[-37.1 mm, 0], [-14.9 mm, 0]])
+  }
+  switch_slots = cut(slot_plan, depth: 4 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(origin: [0, 0, 40 mm], z: [0, 0, 1])
+}

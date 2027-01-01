@@ -29,6 +29,10 @@ Sender = Callable[[str | None, p.Message, bool | None], None]
 
 STATION_TIMEOUT_S = 3.5  # matches the firmware's Session timeout
 LOG_KEEP = 60
+# As on the station's own LEDs (BatteryLevel.h): the gap keeps a wobbly reading
+# from warning over and over.
+LOW_BATTERY_PERCENT = 15
+LOW_BATTERY_CLEAR_PERCENT = 20
 
 
 class Game:
@@ -182,6 +186,7 @@ class Game:
                 # Welcome makes it announce the tag that is on it again.
                 self._release(station, None)
                 station.item = None
+                station.battery, station.battery_low = None, False
                 self.send(station, p.Welcome())
                 if isinstance(msg, p.Hello):
                     self.log(f"{station.label} says hello", "info")
@@ -196,7 +201,9 @@ class Game:
         if not station.online:
             station.online = True
 
-        if isinstance(msg, p.TagPlaced):
+        if isinstance(msg, p.Battery):
+            self._on_battery(station, msg)
+        elif isinstance(msg, p.TagPlaced):
             self._on_tag_placed(station, msg.uid)
         elif isinstance(msg, p.TagRemoved):
             if station.item == msg.uid:
@@ -211,6 +218,14 @@ class Game:
             item = self.items.get(msg.uid)
             if item and station.accepted == msg.uid and self.phase == Phase.PLAYING:
                 BEHAVIORS[station.kind].on_done(self, station, item)
+
+    def _on_battery(self, station: Station, msg: p.Battery) -> None:
+        station.battery = None if msg.state == p.BatteryState.NONE else msg
+        limit = LOW_BATTERY_CLEAR_PERCENT if station.battery_low else LOW_BATTERY_PERCENT
+        low = msg.state == p.BatteryState.IN_USE and msg.percent <= limit
+        if low and not station.battery_low:
+            self.log(f"{station.label}: battery low ({msg.percent}%), charge it soon", "warn")
+        station.battery_low = low
 
     def _register(self, mac: str, kind: p.StationKind, now: float) -> Station:
         station = self.stations.get(mac)
@@ -559,6 +574,11 @@ class Game:
             "calibrated": station.name is not None,
             "item": (item.label if item else "unknown tag") if station.item else None,
             "item_state": item.state.value if item else None,
+            "battery": {
+                "percent": station.battery.percent,
+                "charging": station.battery.state == p.BatteryState.CHARGING,
+                "low": station.battery_low,
+            } if station.battery else None,
         }
         snap.update(BEHAVIORS[station.kind].describe(self, station))
         return snap

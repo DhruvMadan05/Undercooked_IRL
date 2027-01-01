@@ -1,0 +1,15 @@
+partdown 3
+part "0.91 inch OLED" {
+  // rough: a stand-in with the usual outer sizes of this module. Copies differ, so print the fit test first
+  bought
+  mass 3 g
+  color "#25507a"
+  sketch board_plan on xy { board = rect(38 mm, 12 mm) }
+  board = extrude(board_plan, 1.2 mm, down: true)
+  sketch glass_plan on xy { glass = rect(30 mm, 11.5 mm, center: [3 mm, 0]) }
+  glass = extrude(glass_plan, 1.5 mm)
+  color glass.top "#a9e4ff"
+  sketch pin_plan on xy(-1.2 mm) { plug = rect(2.6 mm, 10.2 mm, center: [-17 mm, 0]) }
+  plug = extrude(pin_plan, 15 mm, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
